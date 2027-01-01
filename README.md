@@ -1,7 +1,7 @@
 <h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="media/logo-dark.svg"><img src="media/logo-light.svg" width="72" alt=""></picture><br>Meno</h1>
 <p align="center">AI tutor app for Mac</p>
 
-<p align="center"><img src="media/demo.gif" alt="Meno making a plan for learning the night sky, writing a lesson, answering on a whiteboard and checking a quiz"></p>
+<p align="center"><img src="media/demo.webp" alt="Meno making a plan for learning the night sky, writing a lesson, answering on a whiteboard, checking a quiz, filing a note and remembering a chat"></p>
 
 ## Features
 
@@ -53,6 +53,16 @@ Notes are Markdown with math, code, tables, charts and drawings.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="guide/img/note-dark.webp"><img src="guide/img/note-light.webp" alt="A note with a formula, a table and checkboxes"></picture>
 
+Meno names new notes and files them in the folder they fit.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="media/filing-dark.webp"><img src="media/filing-light.webp" alt="A note that Meno named and put in the Astronomy folder"></picture>
+
+### Memory
+
+Meno builds a memory from your chats, grouped by subject, and uses it in replies and lessons when you turn it on.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="media/memory-dark.webp"><img src="media/memory-light.webp" alt="What Meno remembers, by subject, with two lines about bread making"></picture>
+
 ### PDFs
 
 Highlight text in Preview and Meno explains it in a window beside the page.
@@ -65,8 +75,7 @@ Highlight text in Preview and Meno explains it in a window beside the page.
 - Search across notes, lessons, drawings and chats with <kbd>⌘K</kbd>
 - Review questions on topics you answered before
 - Read-only access to an Obsidian vault or another folder of notes
-- Automatic names and folders for notes
-- Optional memory from your chats and your questions about PDFs
+- Optional memory of your questions about PDFs
 - Files about you that chat and whiteboards can read
 - Choice of Claude model for chat, lessons, whiteboards and practice
 - Voice input when Meno is open in Chrome
