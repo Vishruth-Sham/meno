@@ -1,0 +1,66 @@
+import { expect, type Page } from '@playwright/test'
+import { add, list, press, test, type Meno } from './meno.ts'
+
+const title = (page: Page) => page.getByLabel('Title', { exact: true })
+const text = (page: Page) => page.locator('.cm-content')
+const say = async (page: Page, words: string) => { await page.getByLabel('Ask Meno').fill(words); await page.keyboard.press('Enter') }
+/** Two pages, Trees with a line on it and Home, with Home open. */
+async function start(page: Page, meno: Meno) {
+  await page.goto(meno.url)
+  await title(page).fill('Trees')
+  await text(page).click()
+  await page.keyboard.insertText('A cut asks above or below.')
+  await add(page, 'Note')
+  await expect(title(page)).toHaveValue('')
+  await title(page).fill('Home')
+  await list(page)
+  await expect(page.locator('.pages')).toContainText('Home')
+}
+
+test('a thought typed under a page is put on no page, and a note asked for there is one of its own', async ({ page, meno }) => {
+  await start(page, meno)
+  await say(page, 'trees do not need scaling')
+  await expect(page.locator('.turn.by-meno')).toHaveCount(1)
+  await say(page, 'note: milk on friday')
+  await expect(page.locator('.turn.by-meno').last()).toContainText('Saved as “Milk on friday”.')
+  expect(meno.text('Trees')).toBe('A cut asks above or below.')
+  await press(page, 'Search')
+  await page.getByRole('main').getByLabel('Search').fill('milk')
+  await page.locator('.list li button', { hasText: 'milk on friday' }).last().click()
+  await expect(title(page)).toHaveValue('Milk on friday')
+})
+test('search opens with the keyboard, finds a word, and goes to it', async ({ page, meno }) => {
+  await start(page, meno)
+  await page.keyboard.press('ControlOrMeta+k')
+  await page.getByRole('textbox', { name: 'Search' }).fill('above')
+  await expect(page.locator('.list li')).toHaveCount(1)
+  await page.keyboard.press('Enter')
+  await expect(title(page)).toHaveValue('Trees')
+  await expect(page.locator('.cm-line', { hasText: 'above or below' })).toBeInViewport()
+  await say(page, 'search for nothing like this')
+  await expect(page.getByRole('textbox', { name: 'Search' })).toHaveValue('nothing like this')
+  await expect(page.locator('.list li')).toHaveCount(0)
+})
+test('asked what it knows, Meno opens About you, with the lines and not their marks', async ({ page, meno }) => {
+  await start(page, meno)
+  await say(page, 'what do you know about me?')
+  await expect(page.getByRole('heading', { name: 'About you', exact: true })).toBeVisible()
+  await meno.put('About you', (now) => `${now}\n\nShow me numbers first\n\nI know SQL well`)
+  await expect(page.locator('.about section:not([aria-label="Models"]) li')).toHaveCount(2, { timeout: 15_000 })
+  await expect(page.locator('.about')).not.toContainText('meno:')
+  if (process.env['SHOT']) await page.screenshot({ path: process.env['SHOT'] })
+})
+test('a list to agree to survives a reload, and is settled in the box', async ({ page, meno }) => {
+  await start(page, meno)
+  await say(page, 'what should I ask ChatGPT about me?')
+  await expect(page.locator('main')).toContainText('SAID or GUESS')
+  await say(page, 'SAID: "numbers first"\nSAID: "keep it short"\nGUESS: quick')
+  const second = page.locator('main ol li').nth(1)
+  await expect(second).toHaveText('keep it short')
+  await page.reload()
+  await expect(second).toHaveText('keep it short')
+  if (process.env['SHOT']) await page.screenshot({ path: `${process.env['SHOT']}.list.png` })
+  await say(page, 'only 2')
+  await expect(page.locator('main')).toContainText('Added one line about you.')
+  await expect(page.locator('main')).not.toContainText('numbers first')
+})

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<style>
+  :root { color-scheme: light dark; --bg: #fff; --ink: #1d1f23; --muted: #666b74; --line: #d6dae0; --hover: #eceef1 }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1e2023; --ink: #e8e9eb; --muted: #9ca1aa; --line: #3a3e44; --hover: #2a2d31 } }
+  * { box-sizing: border-box; margin: 0 } html, body { height: 100%; background: transparent; overflow: hidden }
+  form { height: 100%; display: flex; align-items: center; gap: 2px; padding: 0 6px 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: 14px system-ui }
+  input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit }
+  output { color: var(--muted); font-size: 12px; padding: 0 6px; white-space: nowrap }
+  button { width: 28px; height: 28px; border: 0; border-radius: 7px; background: none; color: inherit; font: 15px system-ui } button:hover, button:focus-visible { background: var(--hover); outline: 0 }
+</style>
+<form><input aria-label="Find on this page" placeholder="Find on this page" spellcheck="false" autofocus><output></output><button type="button" id="back" aria-label="Previous">↑</button><button type="button" id="next" aria-label="Next">↓</button><button type="button" id="close" aria-label="Close">✕</button></form>
+<script>
+  const at = document.querySelector('input'), out = document.querySelector('output'), el = (id) => document.getElementById(id)
+  const go = (how) => finder.find(at.value, how)
+  finder.on((n, of) => { out.textContent = at.value ? (of ? `${n} of ${of}` : 'None') : '' }, () => { at.focus(); at.select() })
+  at.oninput = () => go('new')
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') finder.close(); else if ((e.key === 'Enter' && e.target === at) || (e.metaKey && e.key.toLowerCase() === 'g')) { e.preventDefault(); go(e.shiftKey ? 'back' : 'next') } })
+  document.querySelector('form').onsubmit = (e) => e.preventDefault()
+  el('back').onclick = () => go('back'); el('next').onclick = () => go('next'); el('close').onclick = () => finder.close()
+</script>
+</html>

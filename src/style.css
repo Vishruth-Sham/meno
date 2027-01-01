@@ -1,0 +1,1165 @@
+/* White, no warm tint, no shadows, blue is only ever Meno. */
+:root, [data-theme='white'] { --bg: #fff; --side: #f6f7f8; --ink: #1d1f23; --muted: #666b74; --line: #e3e6ea; --hover: #eceef1; --meno: #2459b3; --sel: #cfe0ff; --pale: #9dbdf2; --rest: #b6bbc3; --on: #fff; --wash: #e6eef9; --ink-red: #c92a2a; --ink-orange: #c2571a; --ink-green: #2b7a3e; --ink-purple: #6b46b0; --fill-black: #eaecef; --fill-red: #fbe3e3; --fill-orange: #fce9dc; --fill-green: #ddf0e2; --fill-purple: #eae3f7; color-scheme: light }
+[data-theme='grey'] { --bg: #f2f4f6; --side: #e8ebee; --ink: #1d1f23; --muted: #5a5f68; --line: #d6dae0; --hover: #dde1e6; --meno: #2459b3; --sel: #c6d9fb; --pale: #9dbdf2; --rest: #a9afb8; --on: #fff; --wash: #dbe5f2; --ink-red: #c92a2a; --ink-orange: #b84f14; --ink-green: #2b7a3e; --ink-purple: #6b46b0; --fill-black: #dfe2e6; --fill-red: #f6d8d8; --fill-orange: #f7dfcf; --fill-green: #d0e7d7; --fill-purple: #e0d7f2; color-scheme: light }
+[data-theme='dark'] { --bg: #17181a; --side: #1e2023; --ink: #e8e9eb; --muted: #9ca1aa; --line: #303338; --hover: #2a2d31; --meno: #9dbdf2; --sel: #2c4470; --pale: #3d5b93; --rest: #5f646d; --on: #17181a; --wash: #22304a; --ink-red: #f08080; --ink-orange: #e8955c; --ink-green: #7cc48f; --ink-purple: #b79df0; --fill-black: #2c2f34; --fill-red: #452628; --fill-orange: #45301f; --fill-green: #21392a; --fill-purple: #352b4d; color-scheme: dark }
+
+* { box-sizing: border-box }
+html, body, #root { height: 100%; margin: 0 }
+body { background: var(--bg); color: var(--ink); font: 15px 'Source Sans 3 Variable', sans-serif; -webkit-font-smoothing: antialiased }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer }
+/* Where the keyboard is shows only to who moves with it (main.tsx), not after a name typed with the mouse in hand. */
+button:focus-visible { outline: 0 }
+:where([data-keys]) button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
+ul { list-style: none; margin: 0; padding: 0 }
+::selection { background: var(--sel) }
+/* Always there on whatever scrolls, also where the system hides them until something moves. */
+::-webkit-scrollbar { width: 12px; height: 12px }
+::-webkit-scrollbar-thumb { min-height: 48px; min-width: 48px; border: 3px solid transparent; border-radius: 6px; background: var(--rest) content-box }
+::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background-color: var(--muted) }
+::-webkit-scrollbar-corner { background: none }
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: var(--rest) transparent } }
+
+.app { display: flex; height: 100% }
+/* A narrow bar, and beside it a list that is only there when they ask for it. */
+nav { flex: none; display: flex; min-height: 0; position: relative; z-index: 4 }
+.rail { width: 76px; padding: 18px 8px 14px; background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 6px; overflow: hidden auto; scrollbar-width: none }
+.rail > * { flex: none }
+.rail .space { flex: 1 }
+/* With the letters twice as large all of it still fits. */
+@media (max-height: 520px) { .rail { padding: 8px 8px 6px; gap: 2px } .rail .stop { height: 47px } }
+.brand { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; background: none; color: inherit; display: grid; place-items: center }
+button.brand { cursor: pointer }
+button.brand:hover { background: var(--hover) }
+.go-back { flex: none }
+.go-back:disabled { opacity: .35; cursor: default; background: none }
+.logo { color: var(--meno); flex: none }
+.stop { position: relative; width: 60px; height: 54px; border-radius: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; line-height: 17px; color: var(--muted) }
+.stop:hover, .stop.on { background: var(--hover) }
+.stop.on, .stop.here, .rail .icon.on { color: var(--ink) }
+.stop.here { font-weight: 600 }
+.on-bar { position: absolute; top: 3px; right: 6px; display: grid; background: var(--side); border-radius: 14px }
+.stop:hover .on-bar, .stop.on .on-bar { background: var(--hover) }
+.side { width: 256px; padding: 18px 0 0 12px; background: var(--bg); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0 }
+.side > h2 { flex: none; margin: 0 0 10px; padding-left: 10px; font: 600 18px/36px 'Source Sans 3 Variable', sans-serif }
+.pages { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 20px; scrollbar-gutter: stable }
+.icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: var(--muted); flex: none }
+.icon:hover, .icon.on, .row:hover, .row.on { background: var(--hover) }
+.icon.small { width: 28px; height: 28px; margin-right: 3px; border-radius: 8px; display: none }
+.icon.small:hover { color: var(--ink) }
+.row:hover .small, .row:focus-within .small { display: grid }
+.row { display: flex; align-items: center; height: 34px; border-radius: 10px; color: var(--muted); margin-bottom: 2px }
+.row.on { color: var(--ink) }
+.name { flex: 1; min-width: 0; height: 100%; padding: 0 4px 0 10px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 10px }
+.unnamed { opacity: .6 }
+
+.parts { margin-bottom: 6px }
+.parts .name { width: 100%; height: 28px; color: var(--muted); font-size: 14px }
+.parts .name:hover { color: var(--ink) }
+.parts [aria-current] { color: var(--ink); font-weight: 600 }
+
+main { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column }
+.scroll { flex: 1; min-height: 0; overflow-y: scroll }
+.page { width: min(640px, 100% - 64px); min-height: 100%; margin: 0 auto; padding: 52px 0 180px; font-family: 'Source Serif 4 Variable', serif; font-size: 19px; line-height: 1.7; display: flex; flex-direction: column }
+.title { display: block; width: 100%; margin: 0 0 22px; padding: 0; border: 0; outline: 0; resize: none; overflow: hidden; background: none; color: inherit; font: 600 38px/1.2 'Source Serif 4 Variable', serif; min-height: 46px; flex: none }
+.title::placeholder { color: var(--rest); opacity: 1 }
+.text { flex: 1; display: flex; flex-direction: column; cursor: text }
+
+.cm-editor { flex: 1; outline: none !important }
+.cm-scroller { font-family: inherit !important; line-height: inherit !important; overflow: visible !important }
+.cm-content { padding: 0 !important; caret-color: var(--ink); min-height: 100% }
+.cm-line { padding: 0 !important }
+/* A blank line is the space between two paragraphs, not a line of its own size. */
+.cm-line.md-blank { line-height: 22px }
+.md-h { font-weight: 600; line-height: 1.3 }
+.md-h1 { font-size: 29px }
+.md-h2 { font-size: 25px }
+.md-h3 { font-size: 21px }
+.md-h4 { font-size: 19px }
+/* More room above than below, so that it belongs to what follows. */
+.cm-line.md-h-apart { padding-top: 16px !important }
+.md-strong { font-weight: 600 }
+.md-em { font-style: italic }
+.md-strike { text-decoration: line-through }
+.md-code, .md-block { font-family: ui-monospace, Menlo, monospace; font-size: 15px }
+.md-block { line-height: 1.6 }
+.md-quote { padding-left: 18px !important; color: var(--muted) }
+/* A list stands in from the text, and a line that goes on stands under its words. */
+.md-in1 { --deep: 24px } .md-in2 { --deep: 48px } .md-in3 { --deep: 72px } .md-in4 { --deep: 96px } .md-in5 { --deep: 120px }
+.md-quote { --quote: 18px }
+.cm-line.md-item, .cm-line.md-more { padding-left: calc(var(--quote, 0px) + var(--deep)) !important }
+.cm-line.md-item { padding-top: 4px !important; text-indent: -24px }
+.cm-line * { text-indent: 0 }
+.md-dot, .md-dash { display: inline-block; min-width: 19px }
+/* The words of all items line up, and a long number stands out to the left. */
+.md-num { display: inline-flex; justify-content: flex-end; width: 19px; white-space: nowrap }
+/* The blanks before a line, while the cursor is on it: they stand to the left of its place, which stays the same. */
+.md-lead { margin-left: calc(var(--n) * -.2368em) }
+.md-dot { padding-left: 3px }
+.md-check { width: 15px; height: 15px; margin: 0 4px 0 0; vertical-align: -1px; accent-color: var(--ink) }
+.md-rule { display: inline-block; width: 100%; height: 1px; vertical-align: middle; background: var(--line) }
+.md-link { text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; cursor: pointer }
+/* A lesson is read in the colour of any other page. What is theirs in it has a line beside it, or under it inside a paragraph of Meno's. */
+.md-mine-part { text-decoration: underline; text-decoration-color: var(--rest); text-decoration-thickness: 2px; text-underline-offset: 5px }
+.md-mine { position: relative }
+.md-mine::before { content: ''; position: absolute; left: -16px; top: 0; bottom: 0; width: 2px; background: var(--rest) }
+.cm-line.md-near { padding-top: 22px !important }
+.md-mine.md-near::before { top: 22px }
+.cm-line.md-gone { height: 0; overflow: hidden; line-height: 0; font-size: 0 }
+.md-math .katex { font-size: 1.08em }
+/* A long one is scrolled where it stands. Without the containment it would widen the page, and every line on it. */
+.md-display { display: inline-block; width: 100%; vertical-align: top; contain: inline-size; overflow: auto hidden; padding: 4px 0 }
+.md-display .katex-display { margin: 0 }
+.md-table [contenteditable] { outline: 2px solid var(--line); outline-offset: 2px; border-radius: 3px; min-width: 24px }
+.md-table td, .md-table th { min-width: 24px; cursor: text }
+.md-table td:empty::before { content: '\200b' }
+/* Code reaches a little past the text on both sides, so that its own words line up with it and a usual line fits. */
+.cm-line.md-fence, .cm-line.md-output, .cm-line.md-code-top, .cm-line.md-code-end { margin: 0 -14px; font: 13.5px/22px ui-monospace, Menlo, monospace }
+.cm-line.md-fence, .cm-line.md-output { --in: 4ch; padding: 0 14px 0 calc(14px + var(--in)) !important; text-indent: calc(-1 * var(--in)); font-variant-ligatures: none; color: var(--ink) }
+.cm-line.md-fence, .cm-line.md-code-top, .cm-line.md-code-end { background: var(--side) }
+.cm-line.md-output { padding-left: calc(12px + var(--in)) !important; color: var(--muted); border-left: 2px solid var(--line) }
+.cm-line.md-code-top { height: 34px; border-radius: 10px 10px 0 0 }
+.cm-line.md-code-end { height: 12px; line-height: 0; overflow: hidden; border-radius: 0 0 10px 10px }
+.cm-line.md-fence.md-first { padding-top: 8px !important; border-radius: 10px 10px 0 0 }
+.cm-line.md-fence.md-last { padding-bottom: 8px !important; border-radius: 0 0 10px 10px }
+/* In a list or a quote, the block begins where the words there do, and the dot or number stays to the left of it. */
+.cm-line.md-set { position: relative; margin-left: calc(var(--quote, 0px) + var(--deep, 0px)) }
+.cm-line.md-code-top.md-set, .cm-line.md-code-end.md-set { padding: 0 !important; text-indent: 0 }
+.cm-line.md-set.md-over { border-top: 8px solid transparent; border-radius: 10px 10px 0 0 / 18px 18px 0 0; background-clip: padding-box }
+.cm-line.md-set.md-under { border-bottom: 8px solid transparent; border-radius: 0 0 10px 10px / 0 0 18px 18px; background-clip: padding-box }
+.cm-line.md-code-top.md-over { height: 42px }
+.cm-line.md-code-end.md-under { height: 20px }
+.md-set .md-dot, .md-set .md-dash, .md-set .md-num { position: absolute; left: -24px; top: 0; font: 19px/34px 'Source Serif 4 Variable', serif; color: var(--ink) }
+.md-set .md-lead { margin-left: calc(var(--n) * -1ch) }
+.md-code-head { display: inline-flex; justify-content: space-between; align-items: center; width: 100%; height: 34px; padding: 0 14px; vertical-align: top; font: 13px 'Source Sans 3 Variable', sans-serif; color: var(--muted); user-select: none }
+.md-code-head button { margin-right: -8px; padding: 4px 8px; border-radius: 7px }
+.md-code-head button:hover { background: var(--hover); color: var(--ink) }
+.md-ink-note { color: var(--muted) }
+.md-ink-text { color: var(--ink-green) }
+.md-ink-word { color: var(--ink-purple) }
+.md-plot { padding: 10px 0 }
+.plot { margin: 0; font-family: 'Source Sans 3 Variable', sans-serif; font-size: 15px; line-height: 1.45; color: var(--ink) }
+.plot svg { display: block; width: 100%; height: auto; margin-top: 6px }
+.plot text { font-size: 13px; fill: var(--muted) }
+.plot .plot-name, .plot .plot-value { fill: var(--ink) }
+.plot-title { font-weight: 600 }
+.plot-notes { color: var(--muted); margin-top: 4px }
+.plot-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 4px }
+.plot-key i { display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 9px }
+.plot-key span { display: flex; align-items: center }
+.plot-key i.line { width: 16px; height: 2px; margin: 0 7px 0 0; padding: 0 }
+.plot-grid { stroke: var(--line) }
+.plot-axis { stroke: var(--rest) }
+.plot-line { fill: none; stroke-width: 2; stroke-linejoin: round }
+.plot { --s1: #2459b3; --s2: #c2571a; --s3: #1a8a6b }
+[data-theme='dark'] .plot { --s1: #6f9ce8; --s2: #d9773f; --s3: #2fa384 }
+.plot-fill.s1 { fill: var(--s1) } .plot-fill.s2 { fill: var(--s2) } .plot-fill.s3 { fill: var(--s3) }
+.plot-line.s1 { stroke: var(--s1) } .plot-line.s2 { stroke: var(--s2) } .plot-line.s3 { stroke: var(--s3) }
+.plot-key .s1 { background: var(--s1) } .plot-key .s2 { background: var(--s2) } .plot-key .s3 { background: var(--s3) }
+.plot circle.plot-fill { stroke: var(--bg); stroke-width: 1 }
+.plot-dot { fill: none; stroke: var(--ink); pointer-events: none }
+.plot .plot-tip { fill: var(--ink); font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; pointer-events: none }
+.md-diagram { position: relative; padding: 12px 0; contain: inline-size }
+.diagram { overflow: auto hidden; font-family: 'Source Sans 3 Variable', sans-serif; line-height: 1.3; color: var(--ink) }
+.dg-all { position: relative; margin: 0 auto }
+.dg-world { position: absolute; left: 0; top: 0; transform-origin: 0 0 }
+.dg-world svg { position: absolute; overflow: visible }
+.dg-shape { fill: var(--bg); stroke: var(--meno); stroke-width: 1.5 }
+.dg-shape.fill, .dg-line.fill { fill: var(--wash) }
+.dg-line { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round }
+.dg-line.dash { stroke-dasharray: 5 5 }
+.dg-text, .dg-label { position: absolute; width: max-content; white-space: pre-wrap; overflow-wrap: break-word }
+.dg-text.center { text-align: center }
+.dg-label { padding: 0 5px; font-size: 16px; line-height: 1.25; white-space: nowrap; color: var(--muted); background: var(--bg) }
+.dg-text .katex, .dg-label .katex { font-size: 1.05em }
+.dg-remove { position: absolute; right: 0; top: 6px; opacity: 0; color: var(--muted) }
+.md-diagram:hover .dg-remove, .dg-remove:focus-visible { opacity: 1 }
+.dg-bench { position: absolute; left: -9999px; top: 0; visibility: hidden; font-family: 'Source Sans 3 Variable', sans-serif; line-height: 1.3 }
+.md-table { padding: 6px 0 }
+.md-table code { font: 14px ui-monospace, Menlo, monospace; font-variant-ligatures: none }
+/* What a row is called is not broken up. */
+.md-table td:first-child code { white-space: nowrap }
+/* A wide table scrolls by itself and never makes the text around it wider. */
+.md-table, .turn .grid { contain: inline-size }
+.grid { overflow: auto hidden }
+.grid table { border-collapse: collapse; font-size: 16px; line-height: 1.45; font-variant-numeric: tabular-nums }
+.grid th, .grid td { padding: 7px 18px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: normal; word-break: normal }
+.grid th { font-weight: 600 }
+.grid th:last-child, .grid td:last-child { padding-right: 0 }
+.md-drawing { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; margin: 11px 0; cursor: pointer }
+.md-drawing:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
+
+.row { position: relative; scroll-margin: 20px 0 }
+.row.asked { background: var(--hover) }
+.row.asked .small, .row.on .small { display: grid }
+/* A folder that is open shows where to add something to it. */
+.row.open .adds { display: grid }
+/* Inside its own edge: the list is cut off at its sides. */
+:where([data-keys]) .side button:focus-visible { outline: 1.5px solid var(--muted); outline-offset: -2px }
+@media (hover: none) { .row .small { display: grid } }
+.kind-of { flex: none; display: grid; margin-right: 10px; color: var(--muted) }
+.row:has(.small:hover) .kind-of, .row:hover .kind-of, .row.asked .kind-of { display: none }
+nav .group { margin: 0 0 2px; font: 15px 'Source Sans 3 Variable', sans-serif; color: var(--ink) }
+nav .group .name { display: flex; align-items: center; padding-left: 8px }
+.called { min-width: 0; overflow: hidden; text-overflow: ellipsis }
+.turn-mark { flex: none; display: grid; margin-right: 6px; color: var(--muted) }
+.turn-mark.down svg { transform: rotate(90deg) }
+.naming { flex: 1; min-width: 0; height: 100%; padding: 0 10px; border: 1px solid var(--muted); border-radius: 10px; outline: 0; background: var(--bg); color: var(--ink); font: inherit }
+/* Where a dragged row will land. */
+.row.lifted { opacity: .45 }
+.over-before::before, .over-after::after { content: ''; position: absolute; left: 6px; right: 6px; height: 2px; border-radius: 2px; background: var(--ink); pointer-events: none }
+.over-before::before { top: -2px }
+.over-after::after { bottom: -2px }
+.over-in, .rest.over-list { border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--muted) }
+.rest { margin-top: 14px; padding-bottom: 6px }
+.rest:first-child { margin-top: 0 }
+.dragging .rest { min-height: 34px }
+.menu { position: fixed; z-index: 20; min-width: 168px; max-width: 260px; max-height: min(420px, 100vh - 16px); overflow-y: auto; padding: 5px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink) }
+.menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border-radius: 8px; text-align: left }
+.menu button svg { flex: none }
+.menu button span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.menu i { display: grid; place-items: center; flex: none; width: 16px }
+.menu small { flex: none; font-size: 13px; color: var(--muted) }
+.menu .quiet { color: var(--muted) }
+.menu hr { margin: 5px 6px; border: 0; border-top: 1px solid var(--line) }
+.menu .with { display: flex }
+.menu .with > button:first-child { min-width: 0 }
+.menu .also { flex: none; width: auto; padding: 7px 8px; color: var(--muted) }
+.goals .menu { min-width: 268px; max-width: 340px; font: 15px 'Source Sans 3 Variable', sans-serif }
+.goal-top { display: flex; align-items: center; min-width: 0; font: 15px/28px 'Source Sans 3 Variable', sans-serif }
+.goal-pick { display: flex; align-items: center; gap: 6px; min-width: 0; height: 28px; padding: 0 8px; border-radius: 8px; font-weight: 600; color: var(--ink) }
+.goal-pick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.goal-pick svg { flex: none }
+.goal-pick:hover, .goal-pick[aria-expanded='true'] { background: var(--hover) }
+.goal-by { flex: none; margin-left: 8px; color: var(--muted) }
+.goal-name { width: 280px; height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: 600 15px 'Source Sans 3 Variable', sans-serif }
+.menu button:hover, .menu button:focus-visible { background: var(--hover); outline: 0 }
+.line button { color: var(--ink); text-decoration: underline; text-underline-offset: 3px }
+.bin span svg { margin-right: 8px; vertical-align: -3px; color: var(--muted) }
+.page.list { padding-bottom: 96px }
+.foot.none { display: none }
+.find { position: relative; flex: none }
+.find .title { padding-right: 44px }
+.find .icon { position: absolute; right: 0; top: 6px }
+.list input.title::placeholder { color: var(--rest); opacity: 1 }
+.list li button { display: flex; align-items: baseline; gap: 24px; width: 100%; padding: 10px 0; border-top: 1px solid var(--line); text-align: left }
+.list li button:hover { background: var(--hover) }
+.shelf li button { gap: 12px; align-items: center }
+.shelf li svg { flex: none; color: var(--muted) }
+.shelf section + section, .shelf ul + section { margin-top: 32px }
+.shelf h2 { margin: 0 0 6px; font: 15px 'Source Sans 3 Variable', sans-serif; color: var(--muted) }
+.what { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.what.by-meno { color: var(--meno) }
+.what mark { background: none; color: inherit; font-weight: 700 }
+.nothing { margin: 0; padding: 6px 10px; font: 15px 'Source Sans 3 Variable', sans-serif; color: var(--muted) }
+.page > .nothing { padding: 12px 0 }
+.where { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 15px 'Source Sans 3 Variable', sans-serif; color: var(--muted) }
+.md-date { float: right; margin-left: 24px; font: 15px/2.15 'Source Sans 3 Variable', sans-serif; color: var(--muted) }
+.bin li { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 6px 0; border-top: 1px solid var(--line) }
+.bin span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+
+/* The box to ask in: how high it is, which App.tsx keeps right while it grows, and how far it is from the edge. What floats over a board goes by these. */
+main { --ask: 42px; --foot: 22px }
+/* It ends where the scroll bar of the page begins. */
+.foot { position: absolute; left: 0; right: 12px; bottom: 0; padding: 18px 32px var(--foot); background: var(--bg); display: flex; flex-direction: column; align-items: center; pointer-events: none }
+.turns { display: flex; gap: 24px; margin-top: 48px; font: 15px/1.4 'Source Sans 3 Variable', sans-serif }
+.turns button { display: flex; gap: 8px; max-width: 48%; padding: 8px 0; color: var(--muted); text-align: left }
+.turns button:hover { color: var(--ink) }
+.turns .next { margin-left: auto; text-align: right }
+.foot > * { width: min(560px, 100%); pointer-events: auto }
+.line { margin: 0 0 12px; font: 17px/1.5 'Source Serif 4 Variable', serif; color: var(--muted) }
+.ask { min-height: 42px; margin: 0; display: flex; align-items: center; gap: 12px; padding: 0 4px 0 14px; border: 1px solid var(--line); border-radius: 10px }
+.ask:focus-within { border-color: var(--muted) }
+.ask textarea { flex: 1; min-width: 0; min-height: 36px; max-height: 180px; field-sizing: content; resize: none; border: 0; outline: 0; background: none; color: var(--ink); font: 17px/24px 'Source Serif 4 Variable', serif; padding: 6px 0 }
+.ask textarea::placeholder { color: var(--muted); opacity: 1 }
+
+.ask .talker { margin: 0 -8px; background: none; color: inherit; touch-action: none }
+.ask .talker:disabled { cursor: default }
+.ask button { width: 32px; height: 32px; border-radius: 7px; display: grid; place-items: center; flex: none }
+.ask .model { display: flex; align-items: center; white-space: pre; width: auto; padding: 0 8px; color: var(--muted); font: 14px 'Source Sans 3 Variable', sans-serif }
+.ask .model:hover, .ask .model[aria-expanded='true'] { color: var(--ink); background: var(--hover) }
+/* Where there is little room, the number goes and the words keep theirs. */
+@container (max-width: 480px) { .ask .model span { display: none } }
+.ask .go { color: var(--muted) }
+.ask .go:disabled { opacity: .5; cursor: default }
+.ask .go.ready { background: var(--ink); color: var(--on) }
+@media (max-width: 720px) { .page { width: calc(100% - 40px); padding-top: 28px } .foot { padding: 16px 20px var(--foot) } }
+
+/* A page with a conversation on it is as long as its text, so the talk comes right after it. */
+.talks .text { flex: none }
+.talks .cm-content { min-height: 0 }
+.tested { margin-top: 34px }
+.tested h2 { margin: 0 0 8px; font-size: 23px; line-height: 1.3; font-weight: 600 }
+.tested li { display: flex; justify-content: space-between; gap: 24px; padding: 6px 0; font: 15px/1.5 'Source Sans 3 Variable', sans-serif }
+.tested span { color: var(--muted); text-align: right }
+.thread { margin-top: 34px }
+/* Under a lesson, the talk begins below a line. */
+.lesson .thread { margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--line) }
+.lesson .thread + .thread { margin-top: 28px }
+.turn { scroll-margin-top: 24px; position: relative; margin-top: 22px; overflow-wrap: anywhere; scroll-margin-bottom: 180px }
+.sr { user-select: none; position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.turn p { margin: 0 0 14px; white-space: pre-wrap }
+.turn p:last-of-type { margin-bottom: 0 }
+.turn.by-meno { color: var(--meno) }
+.turn.by-meno + .by-me { margin-top: 34px }
+.turn .figure, .turn .grid, .turn ul, .turn ol { margin: 0 0 14px }
+.turn ul, .turn ol { padding-left: 22px }
+.turn ul { list-style: disc }
+.turn ol { list-style: decimal }
+.turn li + li { margin-top: 4px }
+.turn code { font: 15px ui-monospace, Menlo, monospace }
+.turn code.block { display: block; padding: 12px 14px; border-radius: 10px; background: var(--side); color: var(--ink); line-height: 1.55; white-space: pre; overflow: auto hidden; overflow-wrap: normal }
+.turn .katex { font-size: 1.08em; overflow-wrap: normal; white-space: nowrap }
+/* KaTeX calls the words in a formula .text, which is the page's own text here. */
+.katex .text { display: inline }
+.turn .display { display: block; overflow: auto hidden; padding: 4px 0 }
+.turn .katex-display { margin: 0; text-align: left }
+.turn .katex-display > .katex { text-align: left }
+.turn .icon { position: absolute; top: 0; right: -44px; width: 32px; height: 32px; opacity: 0 }
+.turn:hover .icon, .turn .icon:focus-visible { opacity: 1 }
+.wait { margin-top: 10px; font: 15px 'Source Sans 3 Variable', sans-serif; color: var(--muted) }
+.wait:hover { color: var(--ink) }
+.working { position: relative; height: 32px; margin-top: 22px; display: flex; align-items: center }
+.working.leaving { height: 0; margin: 0 }
+.working.leaving .mark { position: absolute; top: 5px; animation: fade .2s linear forwards }
+.fresh p { animation: show .3s ease-out backwards }
+@keyframes show { from { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .fresh p { animation: none } }
+@media (max-width: 900px) { .turn.by-meno { padding-right: 40px } .turn .icon { right: 0 } }
+.end { height: 1px; scroll-margin-bottom: 180px }
+
+.making { margin: 34px 0 0; font: 15px/1.5 'Source Sans 3 Variable', sans-serif; color: var(--muted) }
+.making span { margin-left: 12px; font-variant-numeric: tabular-nums }
+.making button { margin-left: 14px; padding: 2px 0; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line) }
+.making button:hover { color: var(--meno) }
+.making small { display: block; margin-top: 4px; font-size: 14px }
+.making button:disabled { color: var(--muted) }
+.sources { margin-top: 34px; scroll-margin-top: 24px; font: 15px/1.5 'Source Sans 3 Variable', sans-serif }
+.sources:focus { outline: 0 }
+.sources header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px }
+.sources h2 { margin: 0; font: 600 23px/1.3 'Source Serif 4 Variable', serif }
+.sources h3 { margin: 26px 0 0; font-size: 15px; font-weight: 600 }
+.sources li { display: flex; justify-content: space-between; gap: 24px; padding: 6px 0 }
+.sources li span, .proof span, .proof .step, .proof > a { color: var(--muted) }
+.proof { padding: 12px 0; border-bottom: 1px solid var(--line) }
+.proof p { margin: 0 }
+.proof blockquote { margin: 6px 0 0; padding-left: 14px; border-left: 2px solid var(--line); color: var(--muted) }
+.proof > a { display: inline-block; margin-top: 6px }
+.sources a { text-underline-offset: 3px; color: inherit }
+
+.map { position: relative; padding-bottom: 300px; font: 15px 'Source Sans 3 Variable', sans-serif }
+.map .field { position: relative }
+.map .field > svg { position: absolute; inset: 0; width: 100%; height: 100% }
+.map .field > svg path { fill: none; stroke: var(--line); vector-effect: non-scaling-stroke }
+.map .field > svg path.way { stroke: var(--meno); stroke-width: 1.5 }
+.node { position: absolute; transform: translate(-50%, -50%); max-width: 17%; height: 36px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--muted); line-height: 32px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.node:disabled { cursor: default }
+.node.shown { border-color: var(--ink); color: var(--ink); font-weight: 600 }
+.node.claimed { border: 1.5px dashed var(--ink); color: var(--ink) }
+.node.part { border-color: var(--rest); color: var(--ink) }
+.node.fading { border-color: var(--muted); font-weight: 600 }
+.node.faded { border: 1.5px dotted var(--muted) }
+.node.next { border-color: var(--meno); color: var(--meno); font-weight: 600 }
+.about-node { position: absolute; z-index: 2; width: 280px; transform: translateX(-50%); padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg) }
+.about-node h2 { margin: 0; font-size: 17px }
+.about-node p { margin: 2px 0 10px; color: var(--muted) }
+.map .nothing { padding: 24px 48px }
+.node .due { display: inline-block; width: 6px; height: 6px; margin-left: 8px; border-radius: 6px; background: currentColor; vertical-align: middle }
+.dots { display: flex; flex-wrap: wrap; gap: 24px 48px; padding: 0 48px }
+.dots h2 { margin: 0 0 8px; font: 600 13px 'Source Sans 3 Variable', sans-serif; color: var(--muted) }
+.dots div { display: flex; flex-wrap: wrap; gap: 8px; max-width: 200px }
+.dots button { width: 10px; height: 10px; border: 1.5px solid var(--rest); border-radius: 10px }
+.dots button:hover { background: var(--rest) }
+.key { position: absolute; z-index: 1; max-width: 190px; left: 32px; bottom: 28px; margin: 0; font: 13px/22px 'Source Sans 3 Variable', sans-serif; color: var(--muted) }
+.key li { display: flex; align-items: center; gap: 10px }
+.key i { width: 22px; height: 0; border-top: 1.5px solid var(--line) }
+.key .next { border-color: var(--meno); border-top-width: 3px }
+.key .due { width: 6px; height: 6px; margin: 0 8px; border: 0; border-radius: 6px; background: var(--muted) }
+.key .shown { border-color: var(--ink) }
+.key .part { border-color: var(--rest); border-top-width: 2px }
+.key .claimed { border-top: 1.5px dashed var(--ink) }
+.key .fading { border-color: var(--muted) }
+.key .faded { border-top: 1.5px dotted var(--muted) }
+.key .way { border-color: var(--meno) }
+@media (max-width: 1100px) { .node { max-width: 19%; padding: 0 9px; font-size: 13px } }
+@media (max-width: 1200px) { .key { position: static; padding: 24px 32px } }
+.said { font: 19px/1.7 'Source Serif 4 Variable', serif; max-height: 40vh; overflow-y: auto; scrollbar-width: none }
+.said:empty { display: none }
+.said .thread, .said .turn { margin-top: 0 }
+.said .turn.by-me { display: none }
+.said .thread { margin-bottom: 14px }
+.said .end { display: none }
+
+/* The mark. Each of these plays once and rests. */
+.mark { flex: none; fill: none; stroke: var(--meno); stroke-width: 10.5; stroke-linecap: round; stroke-linejoin: round; overflow: visible }
+.mark .pale { stroke: var(--pale) }
+.mark .track { stroke: var(--line) }
+.mark .still { stroke: var(--rest) }
+.mark .draw, .mark .part, .mark .grow, .once { stroke-dasharray: 100 200 }
+.mark .trace { stroke-dasharray: 16 200; animation: trace 1.5s linear forwards }
+.mark .full { animation: show .25s linear 1.5s backwards }
+.mark .draw { animation: draw 1.3s cubic-bezier(.4, 0, .2, 1) backwards }
+.mark .grow { animation: grow 4.05s ease-in-out backwards }
+.mark .part { transition: stroke-dashoffset .6s ease-in-out }
+.once { animation: draw 1s cubic-bezier(.3, 0, .2, 1) backwards }
+.logo.ready, .settle .mark { animation: settle .6s ease-in-out 1s }
+.settle { display: grid }
+@keyframes trace { from { stroke-dashoffset: 0; opacity: 1 } 99% { stroke-dashoffset: -84; opacity: 1 } to { stroke-dashoffset: -84; opacity: 0 } }
+@keyframes draw { from { stroke-dashoffset: 100 } to { stroke-dashoffset: 0 } }
+@keyframes grow { 0% { stroke-dashoffset: 26.6 } 21%, 39.5% { stroke-dashoffset: 17.7 } 60.5%, 79% { stroke-dashoffset: 8.9 } 100% { stroke-dashoffset: 0 } }
+@keyframes settle { 50% { transform: scale(1.06) } }
+@keyframes fade { to { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) {
+  .mark, .mark *, .logo, .logo * { animation: none !important; transition: none !important }
+  .mark .trace { display: none }
+}
+
+/* A whiteboard, over the whole of the page's place. */
+.whiteboard { position: absolute; inset: 0; overflow: hidden }
+.wb { position: absolute; inset: 0; outline: 0; touch-action: none; user-select: none; -webkit-user-select: none }
+.wb-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; pointer-events: none }
+.wb-vectors { position: absolute; left: 0; top: 0; overflow: visible }
+.wb-texts { position: absolute; left: 0; top: 0 }
+.wb-editor { position: absolute; pointer-events: auto; margin: 0; padding: 0; border: 0; outline: 1.5px solid var(--sel); outline-offset: 4px; border-radius: 2px; resize: none; overflow: hidden; background: none; color: var(--ink); line-height: 1.36 }
+.wb-chrome { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden }
+.wb-chrome .sel { fill: none; stroke: var(--muted); stroke-width: 1.2 }
+.wb-chrome .handle { fill: var(--bg); stroke: var(--muted); stroke-width: 1.2 }
+.wb-chrome .group { stroke-dasharray: 4 3 }
+.wb-chrome .snap { fill: var(--sel); fill-opacity: .25; stroke: var(--meno); stroke-width: 1.5 }
+.wb-chrome .marquee { fill: var(--sel); fill-opacity: .3; stroke: var(--muted); stroke-width: 1 }
+.draw-in path, .draw-in rect, .draw-in ellipse { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: ink-in .5s ease-out forwards, fill-in .5s ease-out }
+.write-in { animation: write-in .45s ease-out }
+@keyframes ink-in { to { stroke-dashoffset: 0 } }
+@keyframes fill-in { from, 60% { fill-opacity: 0 } to { fill-opacity: 1 } }
+@keyframes write-in { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
+@media (prefers-reduced-motion: reduce) { .draw-in path, .draw-in rect, .draw-in ellipse, .write-in { animation: none; stroke-dasharray: none } }
+.board-top { position: absolute; z-index: 2; left: 14px; top: 14px; width: calc(50cqw - 194px); height: 44px; display: flex; align-items: center; pointer-events: none }
+.board-top .path { flex: 1 }
+.board-top .path > li > *, .board-top .go-back { pointer-events: auto }
+.board-name { height: 28px; field-sizing: content; min-width: 60px; width: auto; max-width: 100%; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; text-overflow: ellipsis }
+.board-name:focus { color: var(--ink) }
+.under { pointer-events: none }
+.under .asked, .earlier .asked { margin: 0; color: var(--muted); font: 15px/1.45 'Source Sans 3 Variable', sans-serif; overflow: hidden; text-overflow: ellipsis }
+.under .asked { width: fit-content; max-width: 100%; box-sizing: border-box; white-space: nowrap; padding: 4px 8px 0; margin: 0 -8px; background: var(--bg); border-radius: 6px 6px 0 0 }
+.under .asked { font-size: 13px; padding-top: 3px }
+/* Small, because the board is what they look at. A long one is read by scrolling: it fades where there is more. */
+.under .words { width: fit-content; max-width: calc(100% + 16px); box-sizing: border-box; max-height: min(139px, 24vh); overflow-y: auto; margin: 0 -8px 8px; font: 15px/1.45 'Source Serif 4 Variable', serif }
+.under .words:not(:empty)::after { content: ''; display: block; position: sticky; bottom: -4px; height: 24px; margin-top: -24px; background: linear-gradient(transparent, var(--bg)); opacity: 0; pointer-events: none; animation: more linear; animation-timeline: scroll(nearest) }
+@keyframes more { 0%, 85% { opacity: 1 } 100% { opacity: 0 } }
+.under .words:not(:empty) { pointer-events: auto; background: var(--bg); padding: 4px 8px; border-radius: 6px }
+.under .words .grid table, .under .words code, .earlier .turn .grid table, .earlier .turn code { font-size: 14px }
+/* A table or a figure has no width of its own to fit, and is seen whole or not at all. */
+/* What a persona says ends with what it asks, so that has to be in sight. */
+main:has(.persona > span) .under .words { max-height: min(240px, 34vh) }
+.under .words:has(.grid, .figure) { width: auto; max-height: 30vh }
+.under .words:hover { text-decoration: none }
+.under .words p { margin: 0 0 6px }
+.under .words p:last-child { margin: 0 }
+.foot.over .line { font-size: 15px; margin-bottom: 8px }
+/* On a narrow board the undo and zoom buttons are above the box, and a reply is above them. */
+.foot.over { container-type: inline-size }
+@container (max-width: 906px) { .under:has(.asked) { padding-bottom: 54px } .foot.over .line { margin-bottom: 62px } .said:has(+ .line) .under { padding-bottom: 0 } }
+.wb-vectors .asking path { fill: none; stroke: var(--meno); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 0 8; vector-effect: non-scaling-stroke }
+.wb-vectors .lit rect { fill: var(--wash) }
+/* What was said before, beside the board. */
+.whiteboard.beside { right: var(--beside) }
+main { --beside: clamp(260px, 33%, 420px); container: place / inline-size }
+.earlier { position: absolute; top: 0; right: 0; bottom: 0; width: var(--beside); background: var(--side); display: flex; flex-direction: column }
+.earlier > .icon { position: absolute; top: 14px; right: 14px; z-index: 1; width: 40px; height: 40px; background: var(--side) }
+.earlier-rows { flex: 1; min-height: 0; overflow-y: auto; padding: 60px 14px 28px }
+.earlier-row + .earlier-row { margin-top: 18px }
+.earlier .asked { padding: 0 10px 2px; white-space: pre-wrap; overflow-wrap: anywhere }
+.earlier .turn { margin: 0; padding: 6px 10px; border-radius: 8px; cursor: pointer; font: 15px/1.45 'Source Serif 4 Variable', serif }
+.earlier .turn:hover { background: var(--hover) }
+.earlier .turn[aria-pressed='true'] { background: var(--wash) }
+.earlier .turn p { margin: 0 0 8px }
+.earlier .turn p:last-child { margin: 0 }
+.earlier .asked { font-size: 13px }
+.earlier .turn .drew { color: var(--muted); font: 13px/1.5 'Source Sans 3 Variable', sans-serif }
+.board-end { position: absolute; z-index: 2; top: 14px; right: 14px; height: 40px; max-width: calc(50cqw - 190px); display: flex; align-items: center; gap: 4px }
+.board-end .icon { flex: none; width: 40px; height: 40px }
+/* What floats over a board. Its place may be narrow, so it is measured and not the window. */
+.whiteboard { container-type: inline-size }
+.float { position: absolute; z-index: 2; display: flex; align-items: center; gap: 2px; padding: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px }
+.float .icon { width: 34px; height: 34px; border-radius: 7px }
+.float .icon:disabled { opacity: .35; cursor: default; background: none }
+.float .icon.on, .float .swatch.on { background: var(--sel); color: var(--ink) }
+.float .pct { height: 34px; min-width: 50px; padding: 0 8px; border: 0; border-radius: 7px; background: none; color: var(--muted); font: 14px 'Source Sans 3 Variable', sans-serif; font-variant-numeric: tabular-nums; cursor: pointer }
+.float .pct:hover { background: var(--hover) }
+.tools-bar { top: 14px; left: 50%; width: max-content; max-width: calc(100% - 16px); transform: translateX(-50%) }
+.tools-bar .icon { flex: 0 1 34px; min-width: 0 }
+.looks { top: 74px; left: 14px; flex-direction: column; align-items: stretch }
+.looks > div { display: flex; gap: 2px }
+.looks > div + div { border-top: 1px solid var(--line); padding-top: 4px; margin-top: 2px }
+.swatch { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: none; color: var(--ink); display: grid; place-items: center; cursor: pointer; line-height: 1 }
+.swatch:hover { background: var(--hover) }
+.swatch i { width: 16px; height: 16px; border-radius: 16px; box-sizing: border-box }
+.swatch .tint, .swatch .none { border: 1px solid var(--rest); border-radius: 4px }
+.swatch .none { background: linear-gradient(to top right, transparent 46%, var(--rest) 46% 54%, transparent 54%) }
+.swatch .width { background: currentColor; border-radius: 4px }
+/* As high as the box and level with it, or right above it where there is no room beside it. */
+.steps, .view { bottom: var(--foot) }
+.steps { left: 14px }
+.view { right: 14px }
+.float.steps .icon, .float.view .icon { width: 32px; height: 32px }
+.float.view .pct { height: 32px; min-width: 46px; padding: 0 7px }
+@container (max-width: 970px) { .steps, .view { bottom: calc(var(--foot) + var(--ask) + 10px) } }
+@container (max-width: 860px) { .tools-bar { top: 60px } .looks { top: 116px } }
+@container (max-width: 860px) { .board-top { width: calc(100cqw - 76px) } .board-top:has(~ .board-end > :nth-child(3)), .board-top:has(~ .board-end > .persona > span) { width: calc(100cqw - 264px) } .board-end { max-width: 236px } }
+@container (max-width: 560px) { .persona span, .to-chat span, .to-outline span { display: none } .board-top, .board-top:has(~ .board-end > .persona > span) { width: calc(100cqw - 76px) } .board-top:has(~ .board-end > :nth-child(3)) { width: calc(100cqw - 124px) } .board-top:has(~ .board-end > :nth-child(4)) { width: calc(100cqw - 166px) } }
+.foot.over { right: 0; background: none }
+/* What was made in a chat, beside it. The chat keeps its own column, and neither gets too narrow. */
+.whole { display: contents }
+.chatting { --talk: clamp(300px, 36%, 480px) }
+.paired > :not(.near) { width: var(--talk) }
+.near { position: absolute; top: 0; bottom: 0; right: 0; left: var(--talk); border-left: 1px solid var(--line); display: flex; flex-direction: column; background: var(--bg); font-size: 15px; line-height: normal }
+.near .float.steps, .near .float.view { bottom: 20px }
+.near .page { padding-bottom: 60px }
+.near .practice { padding-bottom: 60px }
+.near.quiz { padding-top: 62px }
+.near.quiz .practice { padding-top: 0 }
+.near-do { position: absolute; z-index: 2; top: 14px; right: 26px; display: flex; gap: 4px; background: var(--bg); border-radius: 8px }
+.near-do .icon { width: 40px; height: 40px }
+.paired.chatting .chat { padding: 0 8px 0 20px; scrollbar-gutter: stable }
+.paired.chatting .foot { padding: 0 20px 20px }
+.paired .chat .turn.by-meno { padding-right: 34px }
+.paired .chat .turn .icon { right: 0 }
+/* A chat beside a lesson. The lesson stays where it was, and the chat is on its right. */
+.by-lesson.paired > :not(.near) { margin-left: auto }
+.by-lesson .near { left: 0; right: var(--talk); border: 0; border-right: 1px solid var(--line) }
+.by-lesson .near .page { padding-bottom: 90px }
+.lesson-head { padding: 0 14px 0 12px }
+.lesson-head > .to-chat { flex: 0 1 auto; color: var(--ink) }
+.lesson-head > span.to-chat:hover { background: none }
+.lesson-head > .to-chat span { max-width: 260px }
+.lesson-head > div:not(.menu) { flex: none; margin-left: auto; display: flex; gap: 2px }
+.chatting.by-lesson:has(.chat.empty) { justify-content: flex-start }
+.chatting.by-lesson:has(.chat.empty) .where-at { position: static }
+.by-lesson .chat.empty { flex: 1; display: grid; place-items: center; padding: 0 20px }
+.older h2 { margin: 0 0 14px; font: 600 14px/20px 'Source Sans 3 Variable', sans-serif; color: var(--muted) }
+.older + .older, .older + .tested { margin-top: 40px }
+.read .file[aria-current] { font-weight: 600 }
+.persona, .to-chat, .to-outline { min-width: 0; height: 34px; padding: 0 10px; display: flex; align-items: center; gap: 8px; border-radius: 8px; color: var(--muted); font: 14px 'Source Sans 3 Variable', sans-serif }
+.persona:hover, .to-chat:hover, .to-outline:hover { background: var(--hover); color: var(--ink) }
+.persona svg, .to-chat svg, .to-outline svg { flex: none }
+.persona[aria-expanded='true'], .persona:has(span) { color: var(--ink) }
+.persona span, .to-chat span { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.made { display: block; width: 100%; max-width: 440px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; text-align: left }
+.made:hover, .made.on { border-color: var(--muted) }
+.body > .made:last-child { margin-bottom: 0 }
+.made .picture { position: relative; display: block; height: 170px; overflow: hidden; border-bottom: 1px solid var(--line); pointer-events: none }
+.made .begins { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: 12px 14px 0; font: 15px/22px 'Source Serif 4 Variable', serif; color: var(--muted) }
+.made .named { display: flex; align-items: center; gap: 10px; padding: 10px 14px }
+.made svg { flex: none }
+.made b { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.made i { font-style: normal; color: var(--muted) }
+.foot.over .ask { background: var(--bg); position: relative }
+.foot.over .said { pointer-events: none; max-height: none; overflow: visible }
+.foot.over.beside { right: var(--beside) }
+/* Too narrow for both: it lies over the board, and leaves the box free. */
+@container place (max-width: 720px) { .whiteboard.beside, .foot.over.beside { right: 0 } .earlier { z-index: 3; width: min(340px, 100%); bottom: calc(var(--foot) + var(--ask) + 10px); border: solid var(--line); border-width: 0 0 1px 1px } }
+
+/* The chat: theirs in a bubble on the right, Meno's as text beside the mark, and the box always under it. */
+.kind { margin: 4px 0 0; padding-left: 24px; font-size: 13px; line-height: 24px; color: var(--muted) }
+.turn a { color: inherit; text-decoration: underline; text-underline-offset: 3px }
+span.wait:hover { color: var(--muted) }
+.chatting { font-size: 16px; line-height: 1.55 }
+.chat { position: relative; flex: 1; min-height: 0; padding: 0 20px 0 32px }
+.chat article { width: min(720px, 100%); margin: 0 auto; padding: 28px 0 }
+.chat .thread { margin: 0; display: flex; flex-direction: column; gap: 24px }
+.chat .turn, .chat .turn.by-meno + .by-me { margin: 0; scroll-margin: 28px 0 }
+.chat .turn p, .chat .turn .figure, .chat .turn .grid, .chat .turn ul, .chat .turn ol { margin-bottom: 12px }
+.chat .turn p:last-child { margin-bottom: 0 }
+.chat .by-me { align-self: flex-end; max-width: 78%; padding: 9px 16px; border-radius: 18px; background: var(--hover) }
+.chat .by-me.kept { color: var(--muted) }
+.chat .kept button { text-align: left; white-space: pre-wrap }
+.chat .kept button:hover { color: var(--ink) }
+.chat .turn.by-meno { display: flex; gap: 14px; color: inherit }
+.steps:not(.float) { margin-bottom: 12px; font: 14px/22px 'Source Sans 3 Variable', sans-serif; color: var(--muted) }
+.steps:not(.float):last-child { margin-bottom: 0 }
+.steps:not(.float) button { display: inline-flex; align-items: center; gap: 6px; color: inherit; font: inherit }
+.steps button:hover { color: var(--ink) }
+.steps button svg { transition: transform .15s }
+.steps button[aria-expanded='true'] svg { transform: rotate(90deg) }
+.turn .steps ul, .steps ul { margin: 0 !important; padding: 0; list-style: none }
+.turn .steps li + li { margin-top: 0 }
+.steps li { display: flex; gap: 8px }
+.steps i { flex: none; width: 14px; height: 22px; display: grid; place-items: center }
+.steps li.on { color: var(--ink) }
+.steps li.on i::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--meno) }
+.steps span { min-width: 0; overflow-wrap: anywhere }
+.beside-it { flex: none; height: 25px; display: grid; place-items: center }
+.chat .body { flex: 1; min-width: 0 }
+.chat .turn code { font-size: 13.5px }
+.chat .grid table { font-size: 15px }
+.chat .wait { display: inline-block; margin: 0 18px 0 0 }
+.chat .end { scroll-margin-bottom: 28px }
+.chatting .foot { container-type: inline-size; position: static; flex: none; padding: 0 32px 24px }
+.chatting .foot > * { width: min(720px, 100%) }
+.chatting .line { font: inherit }
+.chatting .ask { gap: 8px; padding: 7px 7px 7px 18px; align-items: flex-end; border-color: var(--rest); border-radius: 18px }
+.chatting .ask:focus-within { border-color: var(--muted) }
+.chatting .ask textarea { font: 16px/24px 'Source Sans 3 Variable', sans-serif; min-height: 36px; padding: 6px 0 }
+.chatting .ask button { width: 36px; height: 36px; border-radius: 10px }
+.chatting .ask .model { order: 1; width: auto }
+.chatting .ask .talker { order: 2; margin: 0; color: var(--muted) }
+.chatting .ask .talker:enabled:hover { color: var(--ink) }
+.chatting .ask .go { order: 3 }
+/* Nothing has been said yet: the mark and the box, in the middle. */
+.chatting:has(.chat.empty) { justify-content: center }
+.chat.empty { flex: none; height: auto; overflow: visible; padding-right: 32px }
+.chat.empty article { padding: 0 0 22px; display: grid; justify-items: center }
+.chat.empty .thread, .chat.empty .end { display: none }
+@media (max-width: 720px) { .chat { padding: 0 8px 0 20px } .chatting .foot { padding: 0 20px 20px } }
+
+/* A lesson is read. What is marked in it stays marked while they type about it. */
+.md-picked { background: var(--sel) }
+.locked .dg-remove { display: none }
+.locked input[type='checkbox'] { pointer-events: none }
+
+/* What stands with a reply: what was changed, and what can be changed right there. */
+.did { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; max-width: 620px; margin-bottom: 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; line-height: 22px; color: var(--muted) }
+.did svg { flex: none; color: var(--ink) }
+.did > span { flex: 1; min-width: 0 }
+.did button, .card > header button, .bring { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px }
+.did i { font-style: normal }
+.did.undone > span { text-decoration: line-through }
+.did.undone svg { visibility: hidden }
+.did ul { flex: 0 0 calc(100% - 26px); margin: 6px 0 2px 26px !important; padding: 0 !important; list-style: none !important }
+.did li.out { display: flex; align-items: center; gap: 12px; margin-top: 4px }
+.did li.out > span { flex: 1; min-width: 0 }
+.did li.out small { display: block; font-size: 13px; line-height: 18px }
+.did li.out button { flex: none }
+.body > .did:last-child, .body > .card:last-child { margin-bottom: 0 }
+.choose { display: flex; flex-wrap: wrap; gap: 10px; margin: 2px 0 12px }
+.card { max-width: 620px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden }
+.card > section { padding: 10px 16px 6px }
+.card > * + * { border-top: 1px solid var(--line) }
+.card h3, .about section h3 { margin: 0; font: 13px/20px 'Source Sans 3 Variable', sans-serif; color: var(--muted) }
+.card p, .chat .card p { margin: 0; padding: 6px 0 }
+.chat .card ul, .chat .about ul, .about section ul { margin: 0; padding: 0; list-style: none }
+.card li, .about section li { display: flex; align-items: center; gap: 12px; min-height: 38px; margin: 0 !important }
+.about section li { min-height: 48px; border-bottom: 1px solid var(--line) }
+.card li > div, .about section li > div { flex: 1; min-width: 0 }
+.card li b, .about li b, .subject .words { font-weight: 600 }
+.card li div span, .about li div span, .card q, .about q { color: var(--muted) }
+.card, .card p { color: var(--ink) }
+.order { margin: 0 !important; padding: 0 !important; list-style: none }
+.order .opens { display: block; width: 100%; padding: 8px 0; text-align: left }
+.order .opens > b, .order .opens > span { display: block }
+.order .opens > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.order > li { align-items: flex-start !important }
+.order > li > .nth { line-height: 38px }
+.order > li > div { padding: 0 }
+.order > li > div > b:first-child { line-height: 38px }
+.order > li > .off { margin-top: 6px }
+.order .known b { font-weight: 400; color: var(--muted) }
+.order dl { margin: 0 0 12px; display: grid; grid-template-columns: 92px 1fr; gap: 8px 12px }
+.order dt { font-size: 13.5px; line-height: 24px; color: var(--muted) }
+.order dd { margin: 0; line-height: 24px }
+.order dd li { display: flex; gap: 8px; min-height: 0 !important; align-items: flex-start !important; padding-bottom: 4px; border: 0 !important }
+.order dd li span { flex: 1; color: var(--ink) !important }
+.order dd li .off { margin: -1px -6px 0 0 }
+@media (max-width: 720px) { .order dl { grid-template-columns: 1fr; gap: 0 } .order dd { margin-bottom: 8px } }
+.card q, .about q { quotes: '“' '”' }
+.words { text-align: left; overflow-wrap: anywhere; border-radius: 4px }
+.words:hover { text-decoration: underline; text-decoration-color: var(--rest); text-underline-offset: 4px }
+li div > input { width: 100%; padding: 3px 8px; margin-left: -9px; border: 1px solid var(--muted); border-radius: 8px; outline: 0; background: var(--bg); color: var(--ink); font: inherit }
+li select { appearance: none; field-sizing: content; margin: 0 6px 0 8px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer }
+li select:hover { border-color: var(--muted) }
+.from, .nth { flex: none; font-size: 13.5px; color: var(--muted) }
+.nth { width: 20px; font-variant-numeric: tabular-nums }
+.off { flex: none; width: 26px; height: 26px; margin-right: -6px; border-radius: 7px; display: grid; place-items: center; color: var(--muted) }
+.off:hover { background: var(--hover); color: var(--ink) }
+.card footer { display: flex; justify-content: flex-end; gap: 10px; padding: 12px }
+.pill { flex: none; height: 38px; padding: 0 16px; border: 1px solid var(--rest); border-radius: 11px }
+.pill:hover { border-color: var(--muted) }
+.pill.yes { border-color: var(--ink); background: var(--ink); color: var(--bg); font-weight: 600 }
+.pill:disabled { opacity: .5; cursor: default }
+.card > header { display: flex; justify-content: space-between; padding: 8px 12px 8px 16px; font-size: 15px; color: var(--muted) }
+.card pre { max-height: 260px; margin: 0; padding: 12px 16px; overflow: auto; background: var(--side); font: 13.5px/1.6 ui-monospace, Menlo, monospace; white-space: pre-wrap }
+.chat .by-me.paste { padding: 9px 14px; border: 1px solid var(--line); border-radius: 12px; background: none; color: var(--muted); font-size: 15px }
+.pasted svg { margin-right: 8px; vertical-align: -3px }
+.bar { flex: none; display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 20px 0 32px; border-bottom: 1px solid var(--line) }
+.bar h2 { margin: 0; font-size: 16px; font-weight: 600 }
+.bar div { display: flex; gap: 8px }
+.bar .go-back { margin: 0 6px 0 -18px }
+.bar:has(.go-back) h2 { flex: 1 }
+.bar .pill { height: 34px; border-radius: 17px; font-size: 15px }
+.chatting:has(.chat.empty) .bar, .chatting:has(.chat.empty) .where-at { position: absolute; top: 0; left: 0; right: 0 }
+.opening { margin: 18px 0 0; font-size: 27px; line-height: 1.25; font-weight: 600; text-align: center }
+.chatting .foot > .bring { width: auto; margin-top: 14px; font-size: 15px; font-weight: 400 }
+.hearing { margin: 10px 0 0; font-size: 14px; line-height: 20px; color: var(--muted) }
+.chatting .ask { position: relative }
+.chatting .talker[aria-pressed='true'] { background: var(--ink); color: var(--on) }
+.chatting .talker[aria-pressed='true']:enabled:hover { color: var(--on) }
+/* Right over the words in the box, which are not drawn meanwhile. */
+.loose { position: absolute; left: 18px; right: 103px; top: 7px; max-height: 180px; padding: 6px 0; overflow: hidden; pointer-events: none; font: 16px/24px 'Source Sans 3 Variable', sans-serif; white-space: pre-wrap; overflow-wrap: break-word }
+.loose span { color: var(--muted) }
+.chatting .loose + textarea { color: transparent; caret-color: var(--ink) }
+.about article > header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 20px }
+.about h1 { margin: 12px 0 26px; font-size: 26px; line-height: 1.3; font-weight: 600 }
+.about header h2 { flex: 1; margin: 0; font-size: 18px; line-height: 38px; font-weight: 600; white-space: nowrap }
+.about header > div { display: flex; gap: 6px }
+.pill[aria-checked='true'] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink) }
+.about section[aria-label]:not(.thread) { margin-bottom: 30px }
+
+/* Files of theirs that were read for a reply. */
+.chat .read { max-width: 620px; margin: 0 0 12px; padding: 0; list-style: none; font-size: 15px; line-height: 22px }
+.read li { display: flex; align-items: center; gap: 10px; min-height: 30px; margin: 0; color: var(--muted) }
+.read svg { flex: none }
+.read span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink) }
+.read i { margin-left: 8px; font-style: normal; color: var(--muted) }
+.read button { flex: none; text-decoration: underline; text-underline-offset: 3px }
+.read button:hover { color: var(--ink) }
+.body > .read:last-child { margin-bottom: 0 }
+.places { border: 1px solid var(--line); border-radius: 14px; overflow: hidden }
+.places form { display: flex; align-items: center; gap: 8px; padding: 8px }
+.places input { flex: 1; min-width: 0; height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit }
+.about .places ul { max-height: 280px; overflow: auto; border-top: 1px solid var(--line) }
+.about .places li { min-height: 0; border: 0 }
+.places li button { width: 100%; padding: 7px 16px; text-align: left; overflow-wrap: anywhere }
+.places li button:hover { background: var(--hover) }
+.about section[aria-label='Your folder'] p { margin: 8px 0 0; font-size: 15px; line-height: 22px; color: var(--muted) }
+
+/* Where the open page is. Quiet, and always there. */
+.where-at { flex: none; height: 44px; padding: 0 24px 0 14px; gap: 6px; display: flex; align-items: center }
+.path { min-width: 0; flex: 1; margin: 0; padding: 0; list-style: none; display: flex; align-items: center; font: 14px/28px 'Source Sans 3 Variable', sans-serif; color: var(--muted) }
+.path > li { min-width: 0; flex: 0 2 auto; display: flex; align-items: center; white-space: nowrap }
+.path > li:nth-last-child(1 of :not(.over-it)) { flex-shrink: 1; color: var(--ink) }
+/* Of two, the first can still be read. */
+.path > li:first-child:nth-last-child(2 of :not(.over-it)) { flex-shrink: 0 }
+.path > li + li:not(.over-it)::before { content: '/'; flex: none; margin: 0 4px; color: var(--rest) }
+.path li > button, .path li > span { min-width: 0; max-width: 180px; padding: 0 4px; border-radius: 6px; overflow: hidden; text-overflow: ellipsis }
+.path li:nth-last-child(1 of :not(.over-it)) > span { max-width: 420px }
+.path li > button:hover { background: var(--hover); color: var(--ink) }
+.path .dots-of { flex: none }
+.path .ending .board-name { margin: 0 4px }
+.path .menu { color: var(--ink); font-size: 15px; line-height: normal; white-space: normal }
+.path .menu span, .path .menu button { max-width: none }
+/* Too narrow for both: the list lies over the page. As in App.tsx. */
+@media (max-width: 900px) { .side { position: absolute; left: 100%; top: 0; bottom: 0; width: min(256px, 100vw - 76px) } }
+
+/* Files about them */
+.files .opens { width: 100%; padding: 6px 0; text-align: left; overflow-wrap: anywhere }
+.files svg { flex: none }
+.files li > div span { margin-left: 8px }
+.files .add { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px }
+.files .quiet { margin: 12px 0 0; font-size: 15px; line-height: 22px; color: var(--muted) }
+button.from, .read .file { text-decoration: underline; text-underline-offset: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px }
+button.from:hover, .read .file:hover { color: var(--ink) }
+.read .file { flex: 0 1 auto; max-width: 100%; color: var(--ink) }
+.where-at .original { margin-left: auto }
+.reader h2 { margin: 28px 0 8px; font: 13px/20px 'Source Sans 3 Variable', sans-serif; color: var(--muted) }
+.reader p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere }
+.bin .forever { flex: none; margin-left: auto; font: 15px/20px 'Source Sans 3 Variable', sans-serif }
+
+/* Practice: topics to click, and one sheet of questions. */
+.practice { width: min(760px, 100% - 64px); margin: 0 auto; padding: 28px 0 90px; font: 17px/1.5 'Source Sans 3 Variable', sans-serif }
+.practice.sheet { width: min(660px, 100% - 64px) }
+.practice h1 { margin: 0; font: 600 34px/1.25 'Source Serif 4 Variable', serif; outline: 0; overflow-wrap: anywhere }
+.practice section h2 { margin: 26px 0 10px; font: 15px/1.5 'Source Sans 3 Variable', sans-serif; color: var(--muted) }
+.practice > section { margin-top: 26px }
+.practice > section > h2 { margin-top: 0 }
+.topics { display: flex; flex-wrap: wrap; gap: 10px }
+.topic { min-height: 40px; max-width: 100%; padding: 6px 17px; border: 1.5px solid var(--line); border-radius: 20px; font: 17px/1.5 'Source Sans 3 Variable', sans-serif; text-align: left; overflow-wrap: anywhere }
+button.topic:hover { border-color: var(--ink) }
+/* One they named themselves can be taken off again. */
+.topics .mine { position: relative; display: flex; max-width: 100% }
+.mine .topic { padding-right: 40px }
+.mine .icon { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border-radius: 14px; color: var(--muted) }
+.mine .icon:hover { color: var(--ink) }
+.topic.add { border-style: dashed; color: var(--muted); display: inline-flex; align-items: center; gap: 6px }
+form.topic.add { padding: 3px 4px 3px 17px; border-color: var(--rest) }
+.topic.add input { width: 240px; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); font: inherit }
+.topic.add input::placeholder { color: var(--muted); opacity: 1 }
+.topic.add .pill { height: 32px; padding: 0 14px; border-radius: 16px; font-size: 15px }
+/* It takes no room, so the box stays where it is with it and without it. */
+.again { height: 0; position: relative; z-index: 1 }
+.again .topic { position: absolute; top: 18px; left: 50%; transform: translateX(-50%) }
+
+.sheet ol { margin: 0; padding: 0; list-style: none }
+.sheet ol > li { padding: 30px 0 }
+.sheet ol > li + li { border-top: 1px solid var(--line) }
+.sheet .q { margin-bottom: 18px; font: 20px/1.5 'Source Serif 4 Variable', serif; overflow-wrap: anywhere }
+.sheet .nr { margin-right: 12px; color: var(--muted); font: 17px/1 'Source Sans 3 Variable', sans-serif }
+.sheet code { font: .88em ui-monospace, Menlo, monospace }
+.sheet button:disabled { cursor: default }
+.sheet .m { display: grid; color: var(--muted) }
+.sheet .m.yes { color: var(--ink) }
+.pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px }
+.opt { position: relative; min-width: 0; padding: 10px; border: 1.5px solid var(--line); border-radius: 12px; text-align: left; color: var(--ink) }
+.opt:enabled:hover { border-color: var(--rest) }
+.opt.on, .opt.on:enabled:hover { border-color: var(--ink); background: var(--hover) }
+.opt.ok { border-color: var(--ink); box-shadow: inset 0 0 0 .75px var(--ink) }
+.opt .m { position: absolute; top: 8px; right: 8px; padding: 2px; border-radius: 9px; background: var(--bg) }
+.opts { display: grid; gap: 10px }
+.opts .opt { padding: 13px 40px 13px 16px; overflow-wrap: anywhere }
+.opts .opt .m { top: 14px; right: 12px }
+.graph { display: block; overflow: hidden }
+.graph svg, .chart svg { display: block }
+.axes { margin: 10px 0 0; font-size: 14px; color: var(--muted) }
+.chart { overflow: hidden; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px 4px }
+.chart svg { cursor: crosshair; outline: 0; touch-action: manipulation }
+.chart:has(svg:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px }
+.chart svg[aria-disabled='true'] { cursor: default }
+.chart text { font: 13.5px 'Source Sans 3 Variable', sans-serif; fill: var(--muted); user-select: none }
+.chart .named { paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; fill: var(--ink) }
+.chart .named.c1 { fill: var(--meno) }
+.sheet .c { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round }
+.sheet .c1 { stroke: var(--meno) }
+.sheet .named.c1 { stroke: var(--bg) }
+.sheet .c.c3 { stroke: var(--muted); stroke-dasharray: 6 4 }
+.sheet .p { fill: var(--rest) }
+.ax { fill: none; stroke: var(--rest); stroke-width: 1.5 }
+.band { fill: var(--meno); opacity: .16 }
+.picked { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 4 4 }
+.sheet .sort { margin: 0; padding: 0; list-style: none }
+.sort li { display: flex; align-items: center; gap: 12px; padding: 10px 0 }
+.sort li + li { border-top: 1px solid var(--line) }
+.sort li > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere }
+.seg { flex: none; display: flex; border: 1px solid var(--rest); border-radius: 18px; overflow: hidden }
+.seg button { min-height: 36px; padding: 0 15px }
+.seg button:enabled:hover { background: var(--hover) }
+.seg button[aria-pressed='true'], .seg button[aria-pressed='true']:enabled:hover { background: var(--ink); color: var(--bg) }
+.seg button:focus-visible { outline-offset: -4px; outline-color: var(--rest) }
+.lines { padding: 6px; border: 1.5px solid var(--line); border-radius: 12px; overflow-x: auto; font: 14px/1.5 ui-monospace, Menlo, monospace }
+.lines button { display: flex; align-items: center; gap: 12px; width: max-content; min-width: 100%; min-height: 36px; padding: 0 10px; border-radius: 8px; font: inherit; white-space: pre; text-align: left }
+.lines button:enabled:hover, .lines .on { background: var(--hover) }
+.lines .ok { box-shadow: inset 0 0 0 1.5px var(--ink) }
+.lines button:focus-visible { outline-offset: -2px }
+.sheet textarea { display: block; width: 100%; min-height: 96px; padding: 14px 16px; border: 1px solid var(--rest); border-radius: 12px; outline: 0; background: none; color: inherit; font: 17px/1.55 'Source Serif 4 Variable', serif; resize: vertical; field-sizing: content }
+.sheet textarea:focus:not(:read-only) { border-color: var(--ink) }
+.points { margin: 14px 0 0; padding: 0; list-style: none }
+.points li { display: flex; gap: 10px; padding: 4px 0 }
+.points svg { flex: none; margin-top: 6px }
+.points .no { color: var(--muted) }
+.why { display: flex; align-items: flex-start; gap: 12px; margin-top: 18px }
+.why p { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere }
+.why b { font-weight: 600 }
+.why .not { color: var(--muted) }
+.why .icon { flex: none; margin: -3px -6px 0 0; color: var(--muted) }
+.why .count { flex: none; text-decoration: underline; text-underline-offset: 3px }
+.why.wait, .sheet p.soon { align-items: center; color: var(--muted) }
+.soon { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin: 24px 0 }
+.soon p { flex: 1; min-width: 200px; margin: 0; color: var(--muted) }
+.sheet > .pill { margin-top: 6px }
+.sheet > .pill, .sheet .soon .pill { height: 42px; padding: 0 20px; border-radius: 21px }
+.sheet > .pill:disabled { opacity: .35 }
+@media (max-width: 720px) {
+  .practice, .practice.sheet { width: calc(100% - 40px); padding-top: 20px }
+  .pics { gap: 8px }
+  .opt { padding: 6px }
+  .sort li { flex-wrap: wrap }
+  .sort li > span:first-child { flex: 1 1 100% }
+  .topic.add input { width: 170px }
+}
+/* A long line scrolls, and what became of it stays in view. */
+.lines .m { position: sticky; right: 10px; padding: 2px; border-radius: 9px; background: var(--bg) }
+
+/* What came out of their chats, on the Map and in Settings. */
+.recalled { margin: 0; padding: 0; list-style: none }
+.recalled li, .about section .recalled li { display: flex; align-items: flex-start; gap: 8px; min-height: 0; padding: 9px 0; border-top: 1px solid var(--line); border-bottom: 0 }
+.recalled li > div { flex: 1; min-width: 0; display: grid; gap: 1px }
+.recalled small, .recalled span, .recalled .link { font: 13px/19px 'Source Sans 3 Variable', sans-serif; color: var(--muted) }
+.recalled .words { padding: 0; text-align: left; font-weight: 400; line-height: 1.4 }
+.recalled input { width: 100%; font: inherit }
+.recalled .was s { color: var(--muted) }
+.recalled .link { text-decoration: underline; text-underline-offset: 3px }
+.about-node.wide { width: 360px; max-height: 420px; overflow: auto }
+.about-node h3 { margin: 14px 0 6px; font: 600 13px 'Source Sans 3 Variable', sans-serif; color: var(--muted) }
+.about section[aria-label='Memory from your chats'] p { margin: 0 0 10px; font-size: 15px; line-height: 22px; color: var(--muted) }
+.about section .old { display: flex; align-items: center; gap: 12px }
+.link.older { margin-top: 8px; font: 13px/19px 'Source Sans 3 Variable', sans-serif; color: var(--muted); text-decoration: underline; text-underline-offset: 3px }
+.recollect .seek { display: flex; align-items: center; gap: 12px; margin: 4px 0 22px }
+.recollect .seek input { width: 260px; height: 38px; box-sizing: border-box; padding: 0 14px; border: 1px solid var(--rest); border-radius: 10px; background: var(--bg); color: var(--ink); font: 15px 'Source Sans 3 Variable', sans-serif }
+.recollect .seek input::-webkit-search-cancel-button { -webkit-appearance: none }
+.recollect .seek span { color: var(--muted) }
+.recollect .plane { position: relative }
+.recollect .of { position: absolute; transform: translateX(-50%); height: 24px; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 6px; font: 600 14px/24px 'Source Sans 3 Variable', sans-serif }
+.recollect .of:hover { background: var(--hover) }
+.recollect .spot { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 22px; display: grid; place-items: center }
+.recollect .spot i { display: block; border-radius: 50%; background: var(--muted) }
+.recollect .spot span { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); width: 112px; max-height: 32px; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-align: center; font: 13px/16px 'Source Sans 3 Variable', sans-serif; color: var(--ink) }
+.recollect .spot.on i { background: var(--meno) }
+.recollect .spot.on span { font-weight: 600 }
+.recollect .spot, .recollect .of { transition: opacity .12s }
+.recollect .dim .spot:not(.lit), .recollect .dim .of:not(.lit) { opacity: .22 }
+.recollect .says { position: absolute; overflow-anchor: none; z-index: 3; box-sizing: border-box; max-height: 380px; overflow: auto; margin: 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); pointer-events: none }
+.recollect .says.kept { pointer-events: auto; border-color: var(--rest) }
+.about section .recollect .says h3 { margin: 0 0 6px; font: 600 16px/22px 'Source Sans 3 Variable', sans-serif; color: var(--ink) }
+.recollect .says:not(.kept) .off { visibility: hidden }
+
+/* What lessons will cover: a numbered list, and one button under it. */
+.outline { width: min(820px, 100% - 72px); margin: 0 auto; padding: 26px 0 28px; font: 16px/23px 'Source Sans 3 Variable', sans-serif }
+.outline h1 { margin: 0 0 14px; font: 600 26px/34px 'Source Serif 4 Variable', serif; overflow-wrap: anywhere }
+.outline h2 { margin: 0 0 6px; font: 14px/20px 'Source Sans 3 Variable', sans-serif; color: var(--muted) }
+.outline ol { margin: 0; padding: 0; list-style: none }
+.outline .meno { color: var(--meno) }
+.parts-of { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0 20px; line-height: 26px; counter-reset: part }
+.parts-of li { display: flex; counter-increment: part }
+.parts-of li::before { content: counter(part); flex: none; width: 22px; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums }
+.outline .rows { margin-top: 20px }
+.outline .rows h2 { margin: 24px 0 6px }
+.outline .rows > li:first-child h2 { margin-top: 0 }
+.line-of { display: flex; align-items: flex-start; gap: 12px; border-top: 1px solid var(--line); padding: 9px 0 }
+.many .line-of { padding: 6px 0 }
+.one-of { flex: 1; min-width: 0; display: flex; text-align: left }
+.outline .nr { flex: none; width: 26px; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums }
+.row-what { min-width: 0; display: grid; overflow-wrap: anywhere }
+.row-what b { font-weight: 600 }
+.row-what span { line-height: 21px; color: var(--muted) }
+button.one-of:hover b { text-decoration: underline; text-decoration-color: var(--rest); text-underline-offset: 3px }
+.outline .is { flex: none; display: flex; align-items: center; gap: 5px; font-size: 14px; color: var(--muted) }
+.outline .is.meno { color: var(--meno) }
+.had b { color: var(--muted) }
+.outline .line-of .icon { width: 28px; height: 28px; margin: -3px -6px -3px 0; border-radius: 8px }
+.outline dl { margin: 0; padding: 0 0 12px 26px; display: grid; gap: 5px }
+.outline dl > div { display: grid; grid-template-columns: 130px 1fr; gap: 14px }
+.outline dt { color: var(--muted) }
+.outline dl .meno dt { color: var(--meno) }
+.outline dd { margin: 0; overflow-wrap: anywhere }
+.outline dl .none dd { color: var(--muted) }
+.outline dl ul, .points-of ul { margin: 3px 0 6px; padding-left: 18px; list-style: disc; color: var(--muted) }
+.points-of { padding: 0 0 8px 26px }
+.goal-of { margin: 0 0 8px }
+.goal-of ~ dl { padding-left: 0 }
+.more-of { color: var(--muted); font-size: 14px; text-decoration: underline; text-decoration-color: var(--rest); text-underline-offset: 3px }
+.more-of:hover { color: var(--ink) }
+.rows .more-of { margin: 0 0 12px 26px }
+.left-out { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 22px }
+.outline .left-out h2 { margin: 0 6px 0 0 }
+.left-out .pill { height: auto; min-height: 32px; max-width: 100%; padding: 4px 12px; display: inline-flex; align-items: center; gap: 6px; font: 15px/20px 'Source Sans 3 Variable', sans-serif; text-align: left }
+.outline-end { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 14px 36px; border-top: 1px solid var(--line); font: 15px/20px 'Source Sans 3 Variable', sans-serif }
+.outline-end p { margin: 0 6px 0 0; min-width: 0; color: var(--muted); font-variant-numeric: tabular-nums }
+.near.quiz .outline { padding-top: 0 }
+@media (max-width: 720px) {
+  .outline { width: calc(100% - 40px) }
+  .outline dl > div { grid-template-columns: 1fr; gap: 0 }
+  .outline-end { padding: 12px 20px }
+}
+/* Docs: a list of pages, and a page of it. */
+.docs .find { margin: 0 0 26px }
+.docs .find input { width: 100%; height: 42px; padding: 0 44px 0 14px; border: 1px solid var(--line); border-radius: 12px; outline: 0; background: none; color: inherit; font: 16px 'Source Sans 3 Variable', sans-serif }
+.docs .find input::placeholder { color: var(--muted); opacity: 1 }
+.docs .find input:focus { border-color: var(--muted) }
+.docs .find .icon { right: 5px; top: 5px }
+.docs section + section { margin-top: 32px }
+.docs section h2 { margin: 0 0 6px; font: 15px 'Source Sans 3 Variable', sans-serif; color: var(--muted) }
+.docs li button { display: block; font: 16px/23px 'Source Sans 3 Variable', sans-serif }
+.docs li b { display: block; font-weight: 600 }
+.docs li i { font-style: normal; font-weight: 400; color: var(--muted) }
+.docs li button span { color: var(--muted) }
+.docs .title:focus, .doc h2:focus { outline: 0 }
+.docs > .title:has(+ .lead) { margin-bottom: 8px }
+.docs .lead { margin: 0 0 26px; font-size: 20px; line-height: 1.5; color: var(--muted) }
+.doc { font: 17px/27px 'Source Sans 3 Variable', sans-serif }
+.doc h2 { margin: 40px 0 8px; font-size: 21px; line-height: 28px; font-weight: 600; scroll-margin-top: 20px }
+.doc p { margin: 0 0 14px }
+.doc ul, .doc ol { margin: 0 0 18px; padding-left: 24px }
+.doc ul { list-style: disc }
+.doc li { margin: 6px 0; padding-left: 4px }
+.doc li::marker { color: var(--muted) }
+.doc a { color: inherit; text-underline-offset: 3px }
+.doc aside { margin: 20px 0; padding: 13px 17px; border-radius: 12px; background: var(--side) }
+.doc code { padding: 2px 6px; border-radius: 6px; background: var(--side); font: .87em ui-monospace, Menlo, monospace; overflow-wrap: anywhere }
+.doc kbd { display: inline-block; min-width: 24px; padding: 1px 7px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 7px; background: var(--bg); font: 500 14px/20px 'Source Sans 3 Variable', sans-serif; text-align: center; white-space: nowrap }
+.doc .code { display: flex; align-items: flex-start; margin: 0 0 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--side) }
+.doc pre { flex: 1; min-width: 0; margin: 0; padding: 13px 0 13px 17px; overflow-x: auto; line-height: 24px }
+.doc pre code { padding: 0; background: none; overflow-wrap: normal }
+.doc .copy { flex: none; margin: 7px 7px 7px 10px; padding: 6px 11px; border-radius: 8px; font-size: 14px; line-height: 20px; color: var(--muted) }
+.doc .copy:hover { background: var(--hover); color: var(--ink) }
+.doc table { width: 100%; max-width: 520px; margin: 0 0 18px; border-collapse: collapse }
+.doc th { font-size: 15px; font-weight: 400; color: var(--muted) }
+.doc th, .doc td { padding: 8px 16px 8px 0; border-bottom: 1px solid var(--line); text-align: left }
+.doc th:first-child, .doc td:first-child { width: 34% }
+.doc .shot { display: block; width: 100%; margin: 20px 0 24px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; cursor: zoom-in }
+.doc .shot:hover { border-color: var(--rest) }
+.doc .shot img { display: block; width: 100%; height: auto }
+.doc .dark, [data-theme='dark'] .doc .light { display: none !important }
+[data-theme='dark'] .doc .dark { display: block !important }
+.docs footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line) }
+.docs footer button { margin: 0 -12px; padding: 8px 12px; border-radius: 10px; font: 600 16px/22px 'Source Sans 3 Variable', sans-serif; text-align: left }
+.docs footer button:hover { background: var(--hover) }
+.docs footer span { display: block; font-size: 14px; font-weight: 400; color: var(--muted) }
+.docs footer .after { text-align: right }
+.large { width: min(1400px, 96vw); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; background: none; cursor: zoom-out }
+.large img { display: block; width: 100%; max-height: 94vh; object-fit: contain }
+.large::backdrop { background: rgb(0 0 0 / .72) }
+
+/* A lesson is set like a book: one wide column, which its figures, tables and code fill too, numbered parts, terms in italics, figures by hand, sources at the foot. */
+.page.book { width: min(840px, 100% - 88px); font-size: 20px; line-height: 1.62; hyphens: auto }
+/* On a large screen the words grow with the column, so that a line does not get too long to read. */
+@container place (min-width: 1600px) { .page.book:not(.near *) { width: 980px; font-size: 22px } }
+/* It is said at the top already. It stays there for who has the page read to them. */
+.book.on > .title { position: absolute; width: 1px; height: 1px !important; min-height: 0; margin: 0; clip-path: inset(50%); pointer-events: none }
+.book .text { flex: none; cursor: auto }
+.book .cm-content { min-height: 0; white-space: pre-wrap }
+.book .cm-line { text-align: justify }
+.book .cm-line:is(.md-h, .md-fence, .md-output, .md-code-top, .md-code-end, .md-block) { text-align: left; hyphens: manual }
+.book :is(.md-math, .md-code, .md-table, .md-link) { hyphens: manual }
+.book .md-display { text-align: left }
+.book .cm-line.md-blank { line-height: 20px }
+.book .md-h1, .book .md-h2 { font-size: 33px; line-height: 1.2 }
+/* Under the name of the lesson it is the smaller of the two. */
+.book:not(.on) .md-h2 { font-size: 28px }
+.book .md-h3 { font-size: 23px }
+.book .cm-line.md-h-apart { padding-top: 24px !important }
+.book .cm-line.md-numbered { padding-left: var(--w) !important; text-indent: calc(-1 * var(--w)) }
+.md-numbered::before { content: attr(data-n); display: inline-block; width: var(--w); text-indent: 0 }
+.book .md-term { font-style: italic }
+.book .md-term .md-code { font-style: normal }
+.md-apart { display: block; height: 20px }
+.md-note { line-height: 0; font-size: .7em; hyphens: manual }
+.md-note a { padding: 6px 3px; margin: -6px -1px; color: var(--meno); text-decoration: none; cursor: pointer }
+.md-note a:hover { text-decoration: underline }
+.book .md-table table { min-width: 100% }
+.book .md-plot, .book .md-diagram { padding: 14px 0 }
+.md-caption { margin-top: 14px; font: 16px/1.5 'Source Serif 4 Variable', serif; color: var(--ink); text-align: left; hyphens: manual }
+.md-caption b { font-weight: 600; margin-right: 4px }
+.dg-text.hand, .dg-label.hand, .plot.hand .plot-key { font-family: 'Excalifont', 'Source Sans 3 Variable', sans-serif }
+.plot.hand text { font-family: 'Excalifont', 'Source Sans 3 Variable', sans-serif }
+.dg-label.hand { color: var(--ink) }
+.plot.hand .plot-key { font-family: 'Excalifont', 'Source Sans 3 Variable', sans-serif }
+.plot.hand text { font-size: 15px; fill: var(--ink) }
+.foot-notes { flex: none; margin-top: 40px; font-size: 15px; line-height: 1.5; color: var(--muted); hyphens: manual }
+.foot-notes::before { content: ''; display: block; width: 160px; margin-bottom: 10px; border-top: 1px solid var(--rest) }
+.foot-notes p { display: flex; gap: 10px; margin: 0 0 4px }
+.foot-notes p > span:first-child { flex: none; min-width: 10px }
+.foot-notes a { color: inherit; text-underline-offset: 3px }
+.foot-notes a:hover { color: var(--ink) }
+@media (max-width: 720px) { .page.book { width: calc(100% - 40px) } .book .cm-line { text-align: left } .book .md-h1, .book .md-h2, .book:not(.on) .md-h2 { font-size: 26px } .book .md-h3 { font-size: 21px } }
+
+/* What they highlighted in a PDF, and the way back to it. */
+.chat .by-me:has(.quoted) { max-width: min(78%, 560px) }
+.quoted { margin: 0 }
+.quoted blockquote { margin: 0; padding-left: 12px; border-left: 2px solid var(--rest); white-space: pre-line; max-height: 220px; overflow: auto }
+.quoted button { display: flex; align-items: center; gap: 6px; margin: 8px 0 2px; font: 14px/20px 'Source Sans 3 Variable', sans-serif; color: var(--muted); text-align: left }
+.quoted button:hover { color: var(--ink) }
+.quoted button:hover span { text-decoration: underline; text-underline-offset: 3px }
+.quoted svg { flex: none }
+
+/* The small window beside Preview. */
+.popup { height: 100vh; display: flex; flex-direction: column; overflow: hidden }
+.popup header { flex: none; height: 44px; padding: 0 8px 0 16px; display: flex; align-items: center; gap: 2px; -webkit-app-region: drag }
+.popup header span { flex: 1 }
+.popup header .icon { width: 32px; height: 32px; -webkit-app-region: no-drag }
+.popup header .icon:disabled { opacity: .4 }
+.popup .chat { padding: 0 16px }
+.popup .chat > div { padding: 4px 0 14px; display: flow-root }
+.popup .chat .thread { gap: 16px }
+.popup .turn, .popup .turn p { font-size: 16px; line-height: 1.5 }
+.popup .chat .turn.by-meno { display: block; padding-right: 0 }
+.popup .turn.by-meno > .beside-it { display: none }
+.popup .turn .icon { display: none }
+.popup .says { margin: 12px 0 0; font: 14px/1.4 'Source Sans 3 Variable', sans-serif; color: var(--muted) }
+.popup .says p { margin: 0 0 12px }
+.popup .ask[hidden] { display: none }
+.popup .ask { flex: none; margin: 0 14px 14px; border-radius: 21px }
+.popup .ask textarea { font: 16px/24px 'Source Sans 3 Variable', sans-serif; max-height: 110px }
+
+/* Reading notes: in Settings, on their own page, and with an answer. */
+.about section .books li { gap: 10px }
+.books svg { flex: none; color: var(--muted) }
+.books .book { flex: 1; min-width: 0; padding: 12px 0; text-align: left; overflow-wrap: anywhere }
+.books .book:hover b { text-decoration: underline; text-underline-offset: 3px }
+.books .book span { margin-left: 8px; color: var(--muted) }
+.about .nothing { color: var(--muted) }
+.book-notes { padding-bottom: 96px }
+.book-notes > header { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 26px }
+.book-notes > header > div { flex: 1; min-width: 0 }
+.book-notes .title { margin: 0; overflow-wrap: anywhere }
+.book-notes > header p { margin: 4px 0 0; font: 15px/22px 'Source Sans 3 Variable', sans-serif; color: var(--muted) }
+.book-notes .pill { font: 15px 'Source Sans 3 Variable', sans-serif }
+.book-notes .recalled li { display: grid; grid-template-columns: 76px 1fr auto 26px; align-items: baseline; gap: 0 12px; font: 16px/24px 'Source Sans 3 Variable', sans-serif }
+.book-notes .recalled .off { align-self: center; margin: 0 }
+.book-notes .recalled li > span { white-space: nowrap }
+@media (max-width: 720px) { .book-notes .recalled li { grid-template-columns: 1fr 26px } .book-notes .recalled li > :not(.off) { grid-column: 1 } .book-notes .recalled .off { grid-column: 2; grid-row: 1 / 4 } }
+.pages li.over { padding: 14px 10px 4px }
+.pages li.over:first-child { padding-top: 0 }
+.of-book { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 13px/20px 'Source Sans 3 Variable', sans-serif; color: var(--muted); text-align: left }
+.shelf .of-book { font-size: 15px }
+button.of-book:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px }
+.used { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 12px }
+.body > .used:last-child { margin-bottom: 0 }
+.used button { padding: 2px 9px; border-radius: 7px; background: var(--wash); color: var(--meno); font: 13px/20px 'Source Sans 3 Variable', sans-serif }
+.used button:hover { background: var(--sel) }
+.before { display: block; max-width: 620px; margin: 0 0 12px; text-align: left; font-family: 'Source Sans 3 Variable', sans-serif }
+button.before { width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px }
+button.before:hover { border-color: var(--muted) }
+.before small { display: block; font-size: 13px; line-height: 18px; color: var(--muted) }
+.before span { display: block; font-size: 15px; line-height: 21px; overflow-wrap: anywhere }
+.turn p.before.saved { display: flex; gap: 14px; margin-bottom: 8px; font: 13px/20px 'Source Sans 3 Variable', sans-serif; color: var(--muted) }
+.before.saved button:hover { color: var(--ink) }
+.before.saved button + button { color: var(--meno); font-weight: 600 }
+
+/* Traces, for whoever builds Meno. Only there while the flag is on. */
+.tv { flex: 1; min-width: 0; min-height: 0; width: 100%; display: flex; flex-direction: column; container: tv / inline-size; font-size: 14px; line-height: 1.45 }
+.tv * { min-width: 0 }
+.tv b { font-weight: 600 }
+.tv .bad { color: var(--ink-red) }
+.tv pre, .tv code, .tv .mono { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-variant-ligatures: none; font-size: 13px }
+.tv pre { margin: 0; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere }
+.tv :where(button):focus-visible { outline-offset: -2px }
+.tv-top { flex: none; height: 46px; padding: 0 12px 0 16px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line) }
+.tv-top b { font-weight: 400; margin-right: auto }
+.tv-top button, .tv-bar button, .tv .tabs button { flex: none; min-height: 29px; padding: 4px 9px; border-radius: 7px; color: var(--muted) }
+.tv-top button svg { display: block }
+.tv-top button:hover, .tv-bar button:hover, .tv-bar button[aria-pressed='true'], .tv .tabs button[aria-pressed='true'] { background: var(--hover); color: var(--ink) }
+.tv .tabs button:hover { color: var(--ink) }
+.tv .stat { flex: none; display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 9px 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-variant-numeric: tabular-nums }
+.tv .stat b { color: var(--ink) }
+.tv .two { flex: 1; min-height: 0; display: flex; flex-direction: column }
+.tv .spans { flex: none; max-height: 46%; overflow: auto; padding: 4px 0; border-bottom: 1px solid var(--line) }
+.tv .insp { flex: 1; min-height: 0; display: flex; flex-direction: column }
+.tv .span { display: grid; grid-template-columns: minmax(150px, 44%) 1fr 66px; align-items: center; gap: 10px; width: 100%; height: 28px; padding: 0 16px; text-align: left }
+.tv .span:hover { background: var(--side) }
+.tv .span[aria-pressed='true'] { background: var(--wash) }
+.tv .span .nm { display: flex; gap: 7px; align-items: center; white-space: nowrap; overflow: hidden }
+.tv .span .nm span { overflow: hidden; text-overflow: ellipsis }
+.tv .span small { font-size: 13px; color: var(--muted) }
+.tv .span i, .tv .part i { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--rest) }
+.tv .lane { position: relative; height: 10px; overflow: hidden }
+.tv .lane u { position: absolute; top: 0; bottom: 0; min-width: 2px; border-radius: 2px; background: var(--rest) }
+.tv .lane .wait { opacity: .35; margin: 0 }
+.tv .gen i, .tv .gen u { background: var(--meno) }
+.tv .tool i, .tv .tool u { background: var(--ink-orange) }
+.tv .err i, .tv .err u { background: var(--ink-red) }
+.tv .span .ms { text-align: right; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums }
+.tv .tabs { flex: none; display: flex; gap: 2px; padding: 6px 10px; border-bottom: 1px solid var(--line); align-items: center }
+.tv .tabs .copy { margin-left: auto }
+.tv .body { flex: 1; min-height: 0; overflow: auto; padding: 12px 16px 20px }
+.tv .kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px 16px; margin: 0 0 16px; font-variant-numeric: tabular-nums }
+.tv .kv dt, .tv .lab { font-size: 13px; color: var(--muted) }
+.tv .kv dd { margin: 0; overflow-wrap: anywhere }
+.tv .lab { margin: 0 0 4px }
+.tv .lab.none { padding: 14px 16px }
+.tv .stack { display: flex; height: 14px; border-radius: 3px; overflow: hidden; gap: 1px; margin: 0 0 6px }
+.tv .stack i { background: var(--rest) }
+.tv .stack .tool, .tv .part .tool { background: var(--ink-orange) }
+.tv .stack .fix, .tv .part .fix { opacity: .45 }
+.tv .part { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto 46px; gap: 8px; width: 100%; padding: 5px 0; border-top: 1px solid var(--line); align-items: center; text-align: left }
+.tv .part span { font-size: 13px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums }
+.tv .part span:first-of-type { font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: var(--ink); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.tv .part:hover span:first-of-type { text-decoration: underline }
+.tv .part ~ pre { padding: 10px 12px; margin: 2px 0 8px; background: var(--side); border-radius: 7px; max-height: 240px; overflow: auto }
+.tv-bar { flex: none; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--line) }
+.tv-bar input { flex: 1; max-width: 280px; min-width: 120px; height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; background: none; color: inherit; font: 16px 'Source Sans 3 Variable', sans-serif }
+.tv .rows { flex: 1; min-height: 0; overflow: auto }
+.tv table { border-collapse: collapse; width: 100%; min-width: 760px; font-variant-numeric: tabular-nums }
+.tv th { position: sticky; top: 0; background: var(--bg); font-weight: 400; color: var(--muted); font-size: 13px }
+.tv th, .tv td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap }
+.tv :is(th, td):first-child { padding-left: 16px }
+.tv :is(th, td):nth-child(-n + 4) { text-align: left }
+.tv td:is(:nth-child(3), :nth-child(4)) { max-width: 170px; overflow: hidden; text-overflow: ellipsis }
+.tv td button { display: block; max-width: 330px; overflow: hidden; text-overflow: ellipsis }
+.tv tbody tr { cursor: pointer }
+.tv tbody tr:hover { background: var(--side) }
+.tv .more { margin: 10px 16px 20px; color: var(--muted) }
+.tv .more:hover { color: var(--ink) }
+@container tv (min-width: 980px) { .tv .two { flex-direction: row } .tv .spans { width: 52%; max-height: none; border-bottom: 0; border-right: 1px solid var(--line) } }
+@container tv (max-width: 440px) { .tv .span small { display: none } .tv .span { grid-template-columns: minmax(120px, 50%) 1fr 58px; padding: 0 10px; gap: 6px } }
+.near.trace { z-index: 3 }
+/* Over the whole width nothing under it is seen or reached. */
+.near.trace.full { left: 0; right: 0; border: 0 }
+main:has(> .near.trace.full) > :not(.trace) { visibility: hidden }
+.chat .wait[aria-pressed='true'] { color: var(--ink); background: var(--hover); border-radius: 6px; box-shadow: 0 0 0 4px var(--hover) }

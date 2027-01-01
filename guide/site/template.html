@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Meno docs</title>
+<meta name="claude:search" content="Product documentation for Meno, an AI tutor app for Mac. A sidebar of pages covers getting started, chat, practice, goals, the map, notes, whiteboards, voice, search, settings and keyboard shortcuts, each with short steps and screenshots. Readers search the docs, move between pages and enlarge pictures. Also called a user guide, manual, help center or feature documentation.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17181a);--side:light-dark(#f6f7f8,#1e2023);--ink:light-dark(#1d1f23,#e8e9eb);--muted:light-dark(#666b74,#9ca1aa);--line:light-dark(#e3e6ea,#303338);--hover:light-dark(#eceef1,#2a2d31);--meno:light-dark(#2459b3,#9dbdf2);--wash:light-dark(#e6eef9,#22304a);--mark:light-dark(#cfe0ff,#2c4470);--top:60px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--top) + 20px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Source Sans 3',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,.lead,.hero p{font-family:'Source Serif 4',Georgia,serif}
+a{color:inherit}button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;z-index:9;background:var(--bg);padding:8px 12px}
+/* the bar at the top */
+header{position:sticky;top:0;z-index:5;height:var(--top);display:flex;align-items:center;gap:16px;padding:0 24px;background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:18px;min-height:44px;flex:none}
+.brand svg{color:var(--meno)}.brand span{color:var(--muted);font-weight:400}
+.find{position:relative;margin-left:auto;width:min(340px,100%)}
+.find input{width:100%;height:40px;padding:0 52px 0 14px;border:1px solid var(--line);border-radius:12px;background:var(--side);font-size:16px}
+.find input::placeholder{color:var(--muted);opacity:1}.find input::-webkit-search-cancel-button{display:none}
+.find kbd{position:absolute;right:10px;top:8px;pointer-events:none}
+.find input:focus{outline:0;border-color:var(--ink);background:var(--bg)}
+#hits{position:absolute;right:0;top:46px;width:min(480px,calc(100vw - 32px));max-height:min(70vh,520px);overflow:auto;margin:0;padding:6px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+#hits a{display:block;padding:9px 12px;border-radius:9px;text-decoration:none;line-height:1.4}
+#hits a:hover,#hits a.on{background:var(--hover)}#hits b{display:block;font-weight:600}#hits span{color:var(--muted);font-size:15px}
+#hits .none{padding:9px 12px;color:var(--muted)}mark{background:var(--mark);color:inherit;border-radius:3px}
+.menu{display:none;width:44px;height:44px;border:0;background:none;border-radius:10px;margin-left:-10px;place-items:center;flex:none}
+/* the list of pages */
+.frame{display:grid;grid-template-columns:264px minmax(0,1fr)}
+#nav{position:sticky;top:var(--top);height:calc(100vh - var(--top));height:calc(100dvh - var(--top));overflow-y:auto;padding:24px 14px 40px;background:var(--side);border-right:1px solid var(--line)}
+#nav h2{margin:0;padding:0 12px 5px;font-size:14px;font-weight:400;color:var(--muted)}#nav section{margin-bottom:22px}
+#nav a{display:block;padding:6px 12px;border-radius:10px;text-decoration:none;font-size:16px;line-height:1.4}
+#nav a:hover{background:var(--hover)}#nav a[aria-current]{background:var(--hover);font-weight:600}
+/* a page */
+article{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:56px;max-width:1080px;margin:0 auto;padding:44px 40px 96px}
+.text{max-width:760px}
+.group{margin:0 0 4px;color:var(--muted);font-size:16px}
+h1{font-size:clamp(34px,4vw,42px);line-height:1.12;font-weight:600;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.lead{font-size:21px;line-height:1.5;color:var(--muted);margin:12px 0 28px;text-wrap:pretty}
+.text h2{font-size:23px;line-height:1.3;font-weight:600;margin:44px 0 10px}
+.text p,.text li{max-width:66ch}p{margin:0 0 14px}
+ul,ol{margin:0 0 18px;padding-left:24px}li{margin:7px 0;padding-left:4px}li::marker{color:var(--muted)}
+aside{max-width:66ch;margin:22px 0;padding:14px 18px;background:var(--side);border-radius:12px}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--side);padding:.15em .4em;border-radius:6px;overflow-wrap:anywhere}
+kbd{display:inline-block;min-width:24px;padding:1px 7px;border:1px solid var(--line);border-bottom-width:2px;border-radius:7px;background:var(--bg);font:500 14px/20px 'Source Sans 3',system-ui,sans-serif;text-align:center;white-space:nowrap}
+.code{display:flex;align-items:flex-start;margin:0 0 18px;background:var(--side);border:1px solid var(--line);border-radius:12px}pre{flex:1;margin:0;padding:14px 0 14px 18px;overflow-x:auto;line-height:1.6}pre code{background:none;padding:0;overflow-wrap:normal}
+.copy{flex:none;margin:7px 7px 7px 10px;min-height:38px;padding:0 12px;border:0;border-radius:8px;background:var(--side);color:var(--muted);font-size:15px;cursor:pointer}.copy:hover{background:var(--hover);color:var(--ink)}
+.scroll{overflow-x:auto;margin-bottom:18px}table{border-collapse:collapse;width:100%;max-width:560px}
+th{text-align:left;font-weight:400;color:var(--muted);font-size:15px}th,td{padding:9px 16px 9px 0;border-bottom:1px solid var(--line)}th:first-child,td:first-child{width:180px}
+figure{margin:22px 0 26px}.shot{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);cursor:zoom-in}
+.shot:hover{border-color:var(--muted)}img{display:block;width:100%;height:auto}
+.dark{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .light{display:none}:root:not([data-theme=light]) .dark{display:block}}
+:root[data-theme=dark] .light{display:none}:root[data-theme=dark] .dark{display:block}
+.toc{position:sticky;top:calc(var(--top) + 44px);align-self:start;font-size:15px}
+.toc h2{font-size:14px;font-weight:400;color:var(--muted);margin:0 0 6px}.toc a{display:block;padding:4px 0;color:var(--muted);text-decoration:none;line-height:1.35}.toc a:hover,.toc a.on{color:var(--ink)}
+footer{display:flex;justify-content:space-between;gap:16px;margin-top:64px;padding-top:20px;border-top:1px solid var(--line)}
+footer a{text-decoration:none;font-weight:600;padding:8px 14px;margin:0 -14px;border-radius:10px}footer a:hover{background:var(--hover)}footer span{display:block;font-weight:400;font-size:15px;color:var(--muted)}.next{text-align:right}
+/* the first page */
+#home{display:block;max-width:1160px;padding-top:56px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:48px;align-items:center}
+.hero h1{font-size:clamp(38px,4.6vw,52px);line-height:1.05}.hero p{font-size:20px;line-height:1.5;color:var(--muted);margin:16px 0 24px}.hero figure{margin:0}
+.go{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:12px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600}
+.go:hover{opacity:.86}
+.all{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:36px 48px;margin-top:64px;padding-top:36px;border-top:1px solid var(--line)}
+.all h2{font-size:21px;font-weight:600;margin:0 0 6px}.all ul{list-style:none;margin:0;padding:0}.all li{margin:0;padding:0}
+.all a{display:block;padding:9px 12px;margin:0 -12px;border-radius:10px;text-decoration:none;line-height:1.4}.all a:hover{background:var(--hover)}.all strong{font-weight:600}.all span{display:block;color:var(--muted);font-size:16px}
+dialog{border:0;padding:0;background:none;max-width:none;max-height:none;width:min(1360px,96vw);margin:auto;cursor:zoom-out}dialog::backdrop{background:rgb(0 0 0/.72)}dialog img{max-height:92vh;object-fit:contain;border-radius:12px}
+@media(max-width:1180px){article{grid-template-columns:minmax(0,1fr);max-width:840px}.toc{display:none}.hero{grid-template-columns:minmax(0,1fr);gap:32px}}
+@media(max-width:860px){.frame{grid-template-columns:minmax(0,1fr)}.menu{display:grid}header{padding:0 16px;gap:8px}.find kbd{display:none}.find input{padding-right:14px}
+#nav{display:none;position:fixed;inset:var(--top) 0 0 0;height:auto;z-index:4;border:0}.open #nav{display:block}#nav a{padding:10px 12px}article{padding:28px 18px 72px}.brand span{display:none}}
+@media(max-width:480px){.lead{font-size:19px}th:first-child,td:first-child{width:130px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#home">Skip to the page</a>
+<header>
+<button class="menu" id="menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="nav"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 6h14M3 10h14M3 14h14"/></svg></button>
+<a class="brand" href="#home"><svg width="26" height="26" viewBox="0 0 128 128" fill="none" stroke="currentColor" stroke-width="13.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{LOGO}}"/></svg>Meno <span>docs</span></a>
+<div class="find" role="search"><input id="find" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits"><kbd>/</kbd><ul id="hits" hidden></ul></div>
+</header>
+<div class="frame">
+<nav id="nav" aria-label="Pages">{{NAV}}</nav>
+<main>
+<article id="home" data-page><div class="hero"><div><h1>Learn with Meno</h1><p>{{INTRO}}</p><a class="go" href="#getting-started">Get started</a></div>{{HERO}}</div><div class="all">{{HOME}}</div></article>
+{{PAGES}}
+</main>
+</div>
+<dialog id="large" aria-label="Picture"></dialog>
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')
+const pages=$$('[data-page]'),menu=$('#menu'),find=$('#find'),hits=$('#hits')
+const close=()=>{document.body.classList.remove('open');menu.setAttribute('aria-expanded','false')}
+const show=()=>{const id=location.hash.slice(1),at=id?document.getElementById(id):null,page=at?.closest('[data-page]')??pages[0]
+  for(const p of pages)p.hidden=p!==page
+  for(const a of $$('#nav a')){const on=a.hash==='#'+page.id;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
+  document.title=page.id==='home'?'Meno docs':$('h1',page).textContent+' · Meno docs';close()
+  at&&at!==page?at.scrollIntoView():scrollTo(0,0);reading()}
+const reading=()=>{const p=pages.find(p=>!p.hidden),links=$$('.toc a',p);if(!links.length)return;let now=links[0]
+  for(const a of links)if(document.getElementById(a.hash.slice(1)).getBoundingClientRect().top<140)now=a
+  for(const a of links)a.classList.toggle('on',a===now)}
+addEventListener('hashchange',show);addEventListener('scroll',reading,{passive:true})
+menu.onclick=()=>menu.setAttribute('aria-expanded',document.body.classList.toggle('open'))
+// Every heading with the words under it.
+const index=pages.slice(1).flatMap(p=>{const title=$('h1',p).textContent,out=[{id:p.id,title,page:title,text:''}]
+  for(const e of $('.text',p).children){if(e.matches('.group,h1,footer,figure'))continue;if(e.tagName==='H2')out.push({id:e.id,title:e.textContent,page:title,text:''});else out.at(-1).text+=$$('li,td:last-child',e).length?' '+$$('li,tr',e).map(x=>[...x.children].length&&x.tagName==='TR'?[...x.children].map(c=>c.textContent).join(' '):x.textContent).join(' ')+' ':' '+e.textContent.replace(/Copy$/,'')}
+  return out})
+const flat=t=>t.toLowerCase().replace(/[’']/g,"'")
+const lit=(t,w)=>{const re=new RegExp('('+w.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');return t.split(re).map((s,i)=>i%2?'<mark>'+esc(s)+'</mark>':esc(s)).join('')}
+let on=0
+const look=()=>{const w=flat(find.value).split(/\s+/).filter(Boolean);if(!w.length)return shut()
+  const got=index.map(x=>{const t=flat(x.title),b=flat(x.text),p=flat(x.page);return{x,n:w.every(k=>t.includes(k)||b.includes(k)||p.includes(k))?w.reduce((n,k)=>n+(t.startsWith(k)?6:t.includes(k)?4:0)+(b.includes(k)?1:0),0):0}}).filter(g=>g.n).sort((a,b)=>b.n-a.n).slice(0,8)
+  hits.innerHTML=got.map(({x})=>{const b=x.text.trim().replace(/\s+/g,' '),i=Math.max(0,flat(b).indexOf(w.find(k=>flat(b).includes(k))??'')),s=i>50?b.indexOf(' ',i-40)+1:0
+    return`<li><a href="#${x.id}"><b>${lit(x.title,w)}${x.title===x.page?'':` <span>in ${esc(x.page)}</span>`}</b><span>${s?'…':''}${lit(b.slice(s,s+110),w)}${b.length>s+110?'…':''}</span></a></li>`}).join('')||'<li class="none">Nothing in the docs has these words.</li>'
+  on=0;hits.hidden=false;find.setAttribute('aria-expanded','true');pick()}
+const shut=()=>{hits.hidden=true;find.setAttribute('aria-expanded','false')}
+const pick=()=>$$('a',hits).forEach((a,i)=>{a.classList.toggle('on',i===on);if(i===on)a.scrollIntoView({block:'nearest'})})
+find.oninput=look;find.onfocus=look
+find.onkeydown=e=>{const all=$$('a',hits);if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();on=(on+(e.key==='ArrowDown'?1:-1)+all.length)%(all.length||1);pick()}else if(e.key==='Enter'){e.preventDefault();all[on]?.click()}else if(e.key==='Escape'){shut();find.blur()}}
+hits.onclick=e=>{if(e.target.closest('a')){shut();find.value='';find.blur()}}
+addEventListener('pointerdown',e=>{if(!e.target.closest('.find'))shut()})
+addEventListener('keydown',e=>{if(e.key==='/'&&!e.target.closest?.('input,textarea')||e.key.toLowerCase()==='k'&&(e.metaKey||e.ctrlKey)){e.preventDefault();find.focus();find.select()}else if(e.key==='Escape')close()})
+const large=$('#large')
+for(const b of $$('.shot'))b.onclick=()=>{const i=$$('img',b).find(i=>getComputedStyle(i).display!=='none'),n=new Image();n.src=i.src;n.alt=i.alt;large.replaceChildren(n);large.showModal()}
+large.onclick=()=>large.close()
+for(const b of $$('.copy'))b.onclick=()=>navigator.clipboard.writeText($('code',b.parentElement).textContent).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)},()=>{b.textContent='Not copied'})
+$('.skip').onclick=e=>{e.preventDefault();const h=$('h1',pages.find(p=>!p.hidden));h.tabIndex=-1;h.focus()}
+show()
+}
+</script>
+</body>
+</html>

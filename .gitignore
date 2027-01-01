@@ -1,0 +1,15 @@
+node_modules
+dist
+.DS_Store
+test-results
+playwright-report
+.env*
+paper-tests/results/
+guide/out
+guide/.app
+# Plans and design files stay on this Mac, and so does anything a person wrote in Meno.
+/docs/
+/workspace/
+# The Mac app as it was built
+mac/out.noindex
+mac/try.noindex
