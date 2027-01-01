@@ -1,7 +1,7 @@
 <h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="media/logo-dark.svg"><img src="media/logo-light.svg" width="72" alt=""></picture><br>Meno</h1>
 <p align="center">AI tutor app for Mac</p>
 
-<p align="center"><img src="media/demo.webp" alt="Meno making a plan for learning the night sky, writing a lesson, answering on a whiteboard, checking a quiz, filing a note and remembering a chat"></p>
+<p align="center"><a href="https://github.com/Vishruth-Sham/meno/releases/tag/launch-film"><picture><source type="image/avif" srcset="media/launch.avif"><img src="media/launch.webp" alt="Meno drawing the phases of the Moon on a whiteboard, writing a lesson, filing a note, remembering a chat and giving a quiz"></picture></a></p>
 
 ## Features
 
